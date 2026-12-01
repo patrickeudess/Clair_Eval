@@ -95,7 +95,7 @@ textarea { line-height: 1.5; resize: vertical; }
 .resume .bon { color: var(--vert); }
 .resume .moyen { color: var(--ambre); }
 .resume .faux { color: var(--rouge); }
-.avis { position: sticky; top: 8px; z-index: 2; margin-bottom: 14px; padding: 16px 20px; border-radius: 12px; background: var(--ambre-pale); color: #5d3700; font-weight: 650; }
+.avis { margin: 16px 0; padding: 16px 20px; border-radius: 12px; background: var(--ambre-pale); color: #5d3700; font-weight: 650; }
 .avis.reussi { background: var(--vert); color: #fff; }
 .outils { margin-top: 28px; }
 .outils details p { white-space: pre-line; overflow-wrap: anywhere; font-size: 17px; }

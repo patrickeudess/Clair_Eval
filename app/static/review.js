@@ -17,11 +17,14 @@ const ERREURS = {
 const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false }; };
 nettoyer();
 
-function message(text, ok = false) {
-  const m = $('#message');
-  m.className = text ? 'avis' + (ok ? ' reussi' : '') : '';
-  m.textContent = text;
-  if (text && !ok) m.scrollIntoView({ block: 'nearest' });
+const avis = $('#message');
+// Le message s'insère juste avant l'élément concerné : il ne recouvre jamais une réponse.
+function message(text, ok = false, cible = null) {
+  cible ??= text && !ok ? $('#etape .actions') : null;
+  if (cible) cible.before(avis); else $('#main').prepend(avis);
+  avis.className = text ? 'avis' + (ok ? ' reussi' : '') : '';
+  avis.textContent = text;
+  if (text && !ok) avis.scrollIntoView({ block: 'start' });
 }
 async function api(path, method = 'GET', body) {
   let r;
@@ -55,11 +58,11 @@ async function load() {
   $('#login')?.remove();
   $('#atelier').hidden = false;
   $('#logout').hidden = openPrototype;
+  $('#accueil').textContent = donnees.published_version ? 'Lire la fiche publiée' : 'Page d’accueil';
   outils();
 }
 function aller(vers, deplacer = true) {
   Voix.stop();
-  message('');
   enCorrection = false;
   if (!etapes().includes(vers)) vers = 'decision';
   etape = vers;
@@ -68,6 +71,7 @@ function aller(vers, deplacer = true) {
 function voisin(sens) { const l = etapes(); aller(l[l.indexOf(etape) + sens]); }
 
 function afficher(deplacer = true) {
+  message('');
   const l = etapes(), n = l.indexOf(etape), total = l.length - 1;
   $('#progres').hidden = n < 1;
   $('#progres-texte').textContent = 'Étape ' + n + ' sur ' + total;
@@ -114,7 +118,7 @@ function question(c) {
   else {
     const t = el('div', '', 'texte');
     for (const p of phrases(current.content[c])) t.append(el('p', p));
-    fiche.append(t, bouton('Corriger ce texte', () => { Voix.stop(); message(''); enCorrection = true; afficher(false); $('#nouveau-texte').focus(); }, 'discret'));
+    fiche.append(t, bouton('Corriger ce texte', () => { Voix.stop(); enCorrection = true; afficher(false); $('#nouveau-texte').focus(); }, 'discret'));
   }
   rapport.append(tete2, ...source.map(p => passage(p, current.source.url)));
   if (autres.length) {
@@ -160,7 +164,7 @@ function question(c) {
   }
   erreurs();
   return [h, colonnes, choix, suite, bas(bouton('Retour', () => voisin(-1), 'secondaire retour'), bouton('Suivant', () => {
-    if (!reponse(c)) { message('Choisissez une réponse avant de continuer.'); choix.querySelector('input').focus(); return; }
+    if (!reponse(c)) { choix.querySelector('input').focus({ preventScroll: true }); message('Choisissez une réponse avant de continuer.', false, choix); return; }
     voisin(1);
   }))];
 }
@@ -178,12 +182,12 @@ function correction(c) {
   const [l2, pourquoi] = champTexte('pourquoi', 'Pourquoi ce changement ?', '', 'input');
   texte.rows = 9;
   const envoyer = el('button', 'Enregistrer');
-  form.append(l1, texte, l2, pourquoi, bas(bouton('Annuler', () => { enCorrection = false; message(''); afficher(); }, 'secondaire'), envoyer));
+  form.append(l1, texte, l2, pourquoi, bas(bouton('Annuler', () => { enCorrection = false; afficher(); }, 'secondaire'), envoyer));
   form.onsubmit = async e => {
     e.preventDefault();
-    if (texte.value.trim() === initial.trim()) { message('Le texte n’a pas changé. Modifiez-le, ou touchez Annuler.'); return; }
-    if (texte.value.trim().length < 10) { message('Le texte est trop court.'); return; }
-    if (pourquoi.value.trim().length < 5) { message('Dites en quelques mots pourquoi vous changez le texte.'); pourquoi.focus(); return; }
+    if (texte.value.trim() === initial.trim()) { message('Le texte n’a pas changé. Modifiez-le, ou touchez Annuler.', false, l1); return; }
+    if (texte.value.trim().length < 10) { message('Le texte est trop court.', false, l1); return; }
+    if (pourquoi.value.trim().length < 5) { pourquoi.focus({ preventScroll: true }); message('Dites en quelques mots pourquoi vous changez le texte.', false, l2); return; }
     envoyer.disabled = true;
     try {
       await api('/api/versions/' + current.id + '/corriger', 'POST', { content: { ...current.content, [c]: texte.value }, correction: pourquoi.value });
@@ -252,8 +256,8 @@ function decision() {
   return [...contenu, bas(...boutons)];
 }
 async function envoyer(choix) {
-  if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.'); $('#pseudo').focus(); return; }
-  if (choix === 'publier' && !saisie.confirme) { message('Cochez la case pour dire que vous avez bien comparé.'); $('#confirmed').focus(); return; }
+  if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { $('#pseudo').focus({ preventScroll: true }); message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.', false, $('label[for=pseudo]')); return; }
+  if (choix === 'publier' && !saisie.confirme) { $('#confirmed').focus({ preventScroll: true }); message('Cochez la case pour dire que vous avez bien comparé.', false, $('.confirme')); return; }
   const boutons = [...$('#etape').querySelectorAll('button')];
   boutons.forEach(b => { b.disabled = true; });
   try {
@@ -316,9 +320,9 @@ $('#login').addEventListener('submit', async e => {
 });
 $('#logout').onclick = () => { token = ''; location.reload(); };
 $('#generate').onclick = async () => {
-  if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.'); return; }
+  if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.', false, $('.outils .actions')); return; }
   $('#generate').disabled = true;
-  try { await api('/api/generer', 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message); } finally { $('#generate').disabled = false; }
+  try { await api('/api/generer', 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message, false, $('.outils .actions')); } finally { $('#generate').disabled = false; }
 };
 for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
   try {
@@ -327,7 +331,7 @@ for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
     a.download = 'journal-clair-eval.' + format;
     a.click();
     URL.revokeObjectURL(u);
-  } catch (err) { message(err.message); }
+  } catch (err) { message(err.message, false, $('.outils .actions')); }
 };
 (async () => {
   try {

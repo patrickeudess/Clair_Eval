@@ -59,9 +59,17 @@ with tempfile.TemporaryDirectory() as tmp:
                     button('Suivant').click()
             def message(text): page.locator('#message').get_by_text(text,exact=False).wait_for()
             login()
+            assert page.locator('footer a').inner_text()=='Page d’accueil'
+            def visible(selector):
+                # Éléments à l'écran, et jamais recouverts même en partie par le message.
+                return page.locator(selector).evaluate_all('''items=>{const m=document.querySelector('#message').getBoundingClientRect();
+                    return items.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.top<innerHeight&&(r.top>=m.bottom||r.bottom<=m.top)})}''')
+            page.set_viewport_size({'width':442,'height':557})
             button('Commencer').click()
             button('Suivant').click()
             message('Choisissez une réponse')
+            assert visible('.reponses label')
+            page.set_viewport_size({'width':1365,'height':900})
             answer('Oui, c’est pareil')
             page.get_by_label('Non, c’est faux',exact=True).check()
             page.get_by_label('Le sens est inversé',exact=True).check()
@@ -78,9 +86,15 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#pseudo').fill('Test automatisé')
             button('Publier la fiche').click()
             message('Cochez la case')
+            page.set_viewport_size({'width':442,'height':557})
+            button('Publier la fiche').click()
+            assert visible('.confirme')
+            page.set_viewport_size({'width':1365,'height':900})
             page.locator('#confirmed').check()
             button('Publier la fiche').click()
             page.get_by_role('heading',name='C’est fait. La fiche est publiée.').wait_for()
+            assert page.locator('#message').inner_text()==''
+            assert page.locator('footer a').inner_text()=='Lire la fiche publiée'
             for width in (1365,390,320):
                 page.set_viewport_size({'width':width,'height':844})
                 page.goto('http://127.0.0.1:3001/')
