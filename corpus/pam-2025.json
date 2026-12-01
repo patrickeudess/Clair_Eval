@@ -36,6 +36,7 @@
       "population": "écoles visées par la phase 2",
       "acteur": "gouvernement",
       "periode": "à partir de la deuxième année ; constat à mi-parcours",
+      "champs": ["chiffres"],
       "source": "efficacite-12"
     },
     {
@@ -62,6 +63,7 @@
       "type": "contexte",
       "valeur": 2,
       "unite": "phase du programme",
+      "champs": ["resultat", "chiffres", "limites"],
       "source": "efficacite-12"
     },
     {
@@ -69,6 +71,7 @@
       "type": "contexte",
       "valeur": 2020,
       "unite": "année de la subvention",
+      "champs": ["chiffres", "limites"],
       "source": "durabilite-21"
     },
     {
@@ -76,6 +79,7 @@
       "type": "réserve",
       "valeur": 2026,
       "unite": "année au-delà de laquelle le financement est incertain",
+      "champs": ["limites"],
       "source": "durabilite-21"
     },
     {
@@ -83,6 +87,14 @@
       "type": "facteurs favorables",
       "texte": "Mobilisation communautaire, renforcement des capacités et engagement financier gouvernemental croissant.",
       "source": "durabilite-21"
+    },
+    {
+      "id": "F9",
+      "type": "contexte",
+      "valeur": "2e",
+      "unite": "année de mise en œuvre à partir de laquelle l’objectif s’appliquait",
+      "champs": ["chiffres"],
+      "source": "efficacite-12"
     }
   ],
   "brouillon": {

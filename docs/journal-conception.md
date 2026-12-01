@@ -28,3 +28,12 @@ sont reportés aux perspectives du mémoire. L’aperçu Cloud reste privé à s
 L’ouverture sans clé devient un choix explicite (`OPEN_PROTOTYPE=true`), réservé aux essais
 locaux. Sans configuration, ou avec une valeur non reconnue, l’atelier exige `REVIEW_TOKEN` ;
 si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet plus de publier.
+
+## Contrôle des nombres renforcé (version 2)
+
+- Les nombres en lettres sont lus ; rangs et pourcentages restent distincts des quantités,
+  pour que « deuxième année » ne soit pas masqué par « phase 2 ».
+- Chaque fait chiffré déclare les champs où il est attendu. Un nombre ailleurs est une anomalie.
+- Ces emplacements sont un choix éditorial à valider par les relecteurs.
+- Les versions contrôlées avec l’ancienne méthode sont recontrôlées à la lecture ; leur résultat
+  initial reste enregistré et exporté.

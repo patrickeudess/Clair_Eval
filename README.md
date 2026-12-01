@@ -52,6 +52,14 @@ ni la rétention zéro : vérifier le contrat du fournisseur et ses paramètres 
 Seuls les passages publics sont envoyés, pas le pseudonyme ni les corrections.
 Aucune clé API n'est nécessaire pour tester l'édition, la relecture et la publication.
 
+## Contrôle des nombres
+
+Le contrôle compare quantités, rangs (« deuxième » = 2e) et pourcentages, en chiffres ou en
+lettres. Il signale les nombres absents, nouveaux, ou placés dans un champ inattendu. Les champs
+autorisés sont déclarés par `champs` dans les faits du corpus : les vérifier à chaque nouveau rapport.
+Toute anomalie exige une justification. Limites : « un » et « une » isolés, fractions en lettres
+(moitié, tiers, quart) et « neuf » au sens de nouveau ; le sens n'est jamais vérifié.
+
 ## Tests
 
 ```sh

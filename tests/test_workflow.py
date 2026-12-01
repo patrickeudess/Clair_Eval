@@ -114,3 +114,54 @@ def test_closed_by_default(tmp_path, monkeypatch, value):
     assert statuses({})=={401}
     assert c.get('/api/atelier',headers=AUTH).status_code==200
     assert c.get('/').status_code==200 and not c.get('/api/publication').json()['published']
+
+
+def current_source():
+    return json.loads((ROOT/'corpus/pam-2025.json').read_text(encoding='utf-8'))
+
+
+def test_initial_draft_has_no_anomaly_and_every_number_is_placed():
+    source=current_source()
+    c=check(source,source['brouillon'])
+    assert not (c['manquants'] or c['nouveaux'] or c['deplaces'])
+    placed={str(f['valeur']) for f in source['facts'] if 'champs' in f}
+    assert {n for p in source['passages'] for n in numbers(p['text'])}==placed
+
+
+def test_moved_number_needs_justification(client):
+    content=atelier(client)['versions'][0]['content']
+    content['resultat']+=' Les écoles ont reçu vingt-cinq jours de repas.'
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre déplacé pour tester.'}).status_code==200
+    c=atelier(client)['versions'][0]['checks']
+    assert c['deplaces']==[{'nombre':'25','champ':'resultat','attendus':['chiffres']}]
+    assert not (c['manquants'] or c['nouveaux'])
+    assert client.post('/api/versions/2/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
+    assert client.post('/api/versions/2/relire',headers=AUTH,json=review()).status_code==200
+
+
+def test_changed_rank_is_not_masked():
+    source=current_source()
+    content=source['brouillon']|{'chiffres':source['brouillon']['chiffres'].replace('deuxième','première')}
+    c=check(source,content)
+    assert c['manquants']==['2e'] and c['nouveaux']==['1e']
+
+
+def test_old_version_is_rechecked_without_rewriting(tmp_path, monkeypatch):
+    monkeypatch.setenv('OPEN_PROTOTYPE','true')
+    path=tmp_path/'old.sqlite'
+    create_app(path)
+    old_checks={'manquants':[],'nouveaux':[],'avertissement':'ancien'}
+    con=sqlite3.connect(path)
+    row=con.execute('SELECT content,source FROM versions').fetchone()
+    content=json.loads(row[0]); source=json.loads(row[1])
+    content['resultat']+=' Soit 25 jours de repas.'
+    for f in source['facts']: f.pop('champs',None)
+    con.execute('UPDATE versions SET content=?,source=?,checks=?',(json.dumps(content),json.dumps(source),json.dumps(old_checks)))
+    con.commit(); con.close()
+    c=TestClient(create_app(path))
+    checks=c.get('/api/atelier').json()['versions'][0]['checks']
+    assert checks['deplaces'] and checks['controle_initial']==old_checks
+    assert c.post('/api/versions/1/relire',json=review(justification_nombres='')).status_code==422
+    con=sqlite3.connect(path)
+    assert json.loads(con.execute('SELECT checks FROM versions').fetchone()[0])==old_checks
+    con.close()
