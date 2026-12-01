@@ -1,25 +1,339 @@
-let token='',current=null,dirty=false,openPrototype=false;
-const $=s=>document.querySelector(s),fields=['resultat','chiffres','limites','recommandations'],fieldLabels={resultat:'Résultat principal',chiffres:'Chiffres et contexte',limites:'Limites et réserves',recommandations:'Recommandations'};
-function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
-function message(text,ok=false){$('#message').className='notice'+(ok?' success':'');$('#message').textContent=text;}
-async function api(path,method='GET',body){const r=await fetch(path,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});if(!r.ok){let d;try{d=await r.json();}catch{}throw Error(typeof d?.detail==='string'?(d.detail.startsWith('Aucun fournisseur configuré')?'La préparation de nouvelles propositions n’est pas encore activée. Vous pouvez modifier la fiche existante.':d.detail):'La requête a échoué. Vérifiez les champs et réessayez.');}return r;}
-async function load(){const d=await(await api('/api/atelier')).json();current=d.versions[0];dirty=false;$('#login').hidden=true;$('#atelier').hidden=false;$('#logout').hidden=openPrototype;$('#version').textContent='Version '+current.id+' · '+(d.published_version===current.id?'Publiée':'À relire');$('#model').textContent='Version enregistrée le '+new Date(current.created_at).toLocaleString('fr-FR');for(const f of fields)$('#'+f).value=current.content[f];$('#correction').value='';$('#review').reset();$('#sources').replaceChildren(el('p',current.source.period,'subtle'));for(const p of current.source.passages){const detail=el('details','');detail.open=true;const link=el('a','Voir dans le rapport · page PDF '+p.page_pdf);link.href=current.source.url+'#page='+p.page_pdf;link.target='_blank';link.rel='noopener';detail.append(el('summary',p.section),el('blockquote',p.text),link);$('#sources').append(detail);}$('#facts').replaceChildren();for(const fact of current.source.facts){const item=el('section','','fact-item');item.append(el('h3',fact.id+' · '+fact.type));for(const [key,value] of Object.entries(fact)){if(!['id','type'].includes(key))item.append(el('p',key.charAt(0).toUpperCase()+key.slice(1)+' : '+(key==='champs'?value.map(f=>fieldLabels[f]).join(', '):value)));}$('#facts').append(item);}const c=current.checks;$('#checks').replaceChildren(el('p','Nombres absents : '+(c.manquants.join(', ')||'aucun')),el('p','Nombres nouveaux : '+(c.nouveaux.join(', ')||'aucun')),el('p','Nombres déplacés : '+(c.deplaces.map(d=>d.nombre+' dans « '+fieldLabels[d.champ]+' » (attendu : '+d.attendus.map(a=>fieldLabels[a]).join(' ou ')+')').join(' ; ')||'aucun')),el('p',c.avertissement,'muted'));$('#history').replaceChildren();for(const v of d.versions){const det=el('details','');det.append(el('summary','Version '+v.id+' · '+new Date(v.created_at).toLocaleString('fr-FR')),el('p',v.correction),renderVersion(v,d.reviews.filter(r=>r.version_id===v.id)));$('#history').append(det);}}
-$('#login').addEventListener('submit',async e=>{e.preventDefault();token=$('#token').value;try{await load();$('#token').value='';message('Atelier ouvert. La fiche attend votre relecture.',true);}catch(err){token='';message(err.message);}});
-$('#logout').onclick=()=>{token='';location.reload();};
-for(const f of fields)$('#'+f).addEventListener('input',()=>dirty=true);
-$('#edit').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/versions/'+current.id+'/corriger','POST',{content:Object.fromEntries(fields.map(f=>[f,$('#'+f).value])),correction:$('#correction').value});await load();message('Nouvelle version enregistrée. Une nouvelle relecture est nécessaire.',true);}catch(err){message(err.message);}});
-$('#review').addEventListener('submit',async e=>{e.preventDefault();if(dirty){message('Enregistrez vos corrections avant de relire cette version.');return;}const decision=e.submitter.value;try{await api('/api/versions/'+current.id+'/relire','POST',{pseudonyme:$('#pseudo').value,chiffres:Number($('#score-chiffres').value),constats:Number($('#score-constats').value),recommandations:Number($('#score-recommandations').value),erreurs_graves:[...document.querySelectorAll('[name=grave]:checked')].map(x=>x.value),justification_nombres:$('#justification').value,confirmation_sources:$('#confirmed').checked,decision});await load();message(decision==='publier'?'Fiche publiée. Elle est maintenant visible dans la vue citoyenne.':'Refus enregistré dans le journal.',true);}catch(err){message(err.message);}});
-$('#generate').onclick=async()=>{if(dirty){message('Enregistrez vos corrections avant une nouvelle génération.');return;}$('#generate').disabled=true;try{await api('/api/generer','POST');await load();message('Proposition générée. Vérifiez toutes les sources avant publication.',true);}catch(err){message(err.message);}finally{$('#generate').disabled=false;}};
-for(const format of ['json','csv'])$('#'+format).onclick=async()=>{try{const blob=await(await api('/api/export?format='+format)).blob();const u=URL.createObjectURL(blob),a=el('a','');a.href=u;a.download='journal-clair-eval.'+format;a.click();URL.revokeObjectURL(u);}catch(err){message(err.message);}};
+// Atelier guidé : une question par écran. Les règles de publication restent côté serveur.
+let token = '', donnees = null, current = null, etape = 'debut', enCorrection = false, openPrototype = false;
+const $ = s => document.querySelector(s), champs = Object.keys(CHAMPS);
+// Une réponse ne vaut que pour le texte exact qui a été comparé.
+let reponses = {}, saisie = {};
+const NOTES = [
+  [2, 'Oui, c’est pareil', 'bon'],
+  [1, 'Pas tout à fait', 'moyen'],
+  [0, 'Non, c’est faux', 'faux'],
+];
+const ERREURS = {
+  'chiffre modifié': 'Un chiffre est faux',
+  'constat inversé': 'Le sens est inversé',
+  'recommandation inventée': 'Un conseil est inventé',
+  'autre erreur grave': 'Une autre erreur grave',
+};
+const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false }; };
+nettoyer();
 
-(async()=>{try{const response=await fetch('/api/config');if(!response.ok)throw Error('Impossible de charger la configuration. Rechargez la page.');const config=await response.json();openPrototype=config.open_prototype;if(openPrototype){await load();message('Espace de travail partagé. Toute publication nécessite une relecture.',true);}else{$('#login').hidden=false;}}catch(error){message(error.message);}})();
-
-function renderVersion(version,reviews){
- const section=el('div','','version-details');
- const labels={resultat:'Résultat principal',chiffres:'Données chiffrées',limites:'Limites et réserves',recommandations:'Recommandations'};
- for(const [key,label] of Object.entries(labels)){section.append(el('h3',label),el('p',version.content[key]));}
- section.append(el('h3','Relectures'));
- if(!reviews.length)section.append(el('p','Aucune relecture enregistrée pour cette version.','muted'));
- for(const review of reviews){const data=review.payload;section.append(el('p',data.pseudonyme+' · '+(data.decision==='publier'?'Publication validée':'Publication refusée')+' · '+new Date(review.created_at).toLocaleString('fr-FR')));section.append(el('p','Chiffres : '+data.chiffres+'/2 · Constats : '+data.constats+'/2 · Recommandations : '+data.recommandations+'/2'));if(data.erreurs_graves.length)section.append(el('p','Erreurs signalées : '+data.erreurs_graves.join(', ')));if(data.justification_nombres)section.append(el('p',data.justification_nombres));}
- return section;
+function message(text, ok = false) {
+  const m = $('#message');
+  m.className = text ? 'avis' + (ok ? ' reussi' : '') : '';
+  m.textContent = text;
+  if (text && !ok) m.scrollIntoView({ block: 'nearest' });
 }
+async function api(path, method = 'GET', body) {
+  let r;
+  try {
+    r = await fetch(path, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  } catch { throw Error('Pas de connexion. Vérifiez votre réseau, puis réessayez.'); }
+  if (!r.ok) {
+    let d;
+    try { d = await r.json(); } catch {}
+    if (r.status === 409) throw Error('Quelqu’un a modifié la fiche. Rechargez la page pour voir le nouveau texte.');
+    if (typeof d?.detail !== 'string') throw Error('Quelque chose n’est pas bien rempli. Vérifiez, puis réessayez.');
+    throw Error(d.detail.startsWith('Aucun fournisseur configuré') ? 'La préparation automatique n’est pas activée. Vous pouvez corriger le texte vous-même.' : d.detail);
+  }
+  return r;
+}
+const reponse = c => reponses[c]?.texte === current.content[c] ? reponses[c] : null;
+const anomalies = () => {
+  const c = current.checks, nom = f => '« ' + CHAMPS[f].court + ' »';
+  return [...c.nouveaux.map(n => 'Le nombre ' + n + ' est dans la fiche, mais pas dans le rapport.'),
+    ...c.manquants.map(n => 'Le nombre ' + n + ' est dans le rapport, mais pas dans la fiche.'),
+    ...c.deplaces.map(d => 'Le nombre ' + d.nombre + ' est dans ' + nom(d.champ) + '. On l’attend dans ' + d.attendus.map(nom).join(' ou ') + '.')];
+};
+const etapes = () => ['debut', ...champs, ...(anomalies().length ? ['nombres'] : []), 'decision'];
+
+async function load() {
+  donnees = await (await api('/api/atelier')).json();
+  current = donnees.versions[0];
+  // Versions enregistrées avant ce réglage : utiliser celui du corpus actuel.
+  current.source.passages_par_champ ??= donnees.passages_par_champ;
+  enCorrection = false;
+  $('#login')?.remove();
+  $('#atelier').hidden = false;
+  $('#logout').hidden = openPrototype;
+  outils();
+}
+function aller(vers, deplacer = true) {
+  Voix.stop();
+  message('');
+  enCorrection = false;
+  if (!etapes().includes(vers)) vers = 'decision';
+  etape = vers;
+  afficher(deplacer);
+}
+function voisin(sens) { const l = etapes(); aller(l[l.indexOf(etape) + sens]); }
+
+function afficher(deplacer = true) {
+  const l = etapes(), n = l.indexOf(etape), total = l.length - 1;
+  $('#progres').hidden = n < 1;
+  $('#progres-texte').textContent = 'Étape ' + n + ' sur ' + total;
+  $('#progres-barre').max = total;
+  $('#progres-barre').value = Math.max(n, 0);
+  const zone = $('#etape');
+  zone.replaceChildren(...(etape === 'debut' ? debut() : etape === 'nombres' ? nombres() : etape === 'decision' ? decision() : etape === 'fin' ? fin() : question(etape)));
+  if (deplacer) {
+    const h = zone.querySelector('h1');
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }
+}
+function bas(...boutons) {
+  const d = el('div', '', 'actions');
+  d.append(...boutons);
+  return d;
+}
+
+function debut() {
+  const publiee = donnees.published_version === current.id;
+  const refusee = !publiee && donnees.reviews.some(r => r.version_id === current.id && r.payload.decision === 'refuser');
+  const liste = el('ol', '', 'consignes');
+  for (const t of ['Lisez le texte de la fiche.', 'Comparez-le avec le rapport.', 'Dites si c’est pareil.']) liste.append(el('li', t));
+  const retour = [el('h1', publiee ? 'Cette fiche est publiée' : 'Vérifiez une fiche'),
+    el('p', current.source.title, 'sujet')];
+  if (refusee) retour.push(el('p', 'Cette version a déjà été refusée. Vous pouvez la corriger.'));
+  retour.push(liste, el('p', 'Il y a 4 questions, puis votre décision.'));
+  const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
+  if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/'; actions.append(a); }
+  return [...retour, actions];
+}
+
+function question(c) {
+  const h = el('h1', 'Est-ce que c’est pareil ?'), colonnes = el('div', '', 'comparer');
+  const fiche = el('section', '', 'bloc'), rapport = el('section', '', 'bloc rapport');
+  const source = passagesDuChamp(current.source, c), autres = current.source.passages.filter(p => !source.includes(p));
+  const tete1 = el('div', '', 'tete'), tete2 = el('div', '', 'tete');
+  tete1.append(el('h2', 'La fiche : ' + CHAMPS[c].court.toLowerCase()), Voix.bouton(() => [current.content[c]]));
+  tete2.append(el('h2', 'Le rapport'), Voix.bouton(() => source.map(p => p.text)));
+  fiche.append(tete1);
+  if (enCorrection) fiche.append(correction(c));
+  else {
+    const t = el('div', '', 'texte');
+    for (const p of phrases(current.content[c])) t.append(el('p', p));
+    fiche.append(t, bouton('Corriger ce texte', () => { Voix.stop(); message(''); enCorrection = true; afficher(false); $('#nouveau-texte').focus(); }, 'discret'));
+  }
+  rapport.append(tete2, ...source.map(p => passage(p, current.source.url)));
+  if (autres.length) {
+    const d = el('details');
+    d.append(el('summary', 'Voir les autres passages'), ...autres.map(p => passage(p, current.source.url)));
+    rapport.append(d);
+  }
+  colonnes.append(fiche, rapport);
+  if (enCorrection) return [h, colonnes];
+
+  const choix = el('fieldset', '', 'reponses');
+  choix.append(el('legend', 'La fiche dit-elle la même chose que le rapport ?'));
+  const suite = el('div'), donne = reponse(c);
+  const erreurs = () => {
+    suite.replaceChildren();
+    const r = reponse(c);
+    if (!r || r.note === 2) return;
+    suite.append(el('p', 'Vous pouvez corriger le texte, ou continuer.'));
+    if (r.note) return;
+    const f = el('fieldset', '', 'erreurs');
+    f.append(el('legend', 'Quelle erreur voyez-vous ?'));
+    for (const [valeur, texte] of Object.entries(ERREURS)) {
+      const label = el('label'), i = el('input');
+      i.type = 'checkbox';
+      i.name = 'grave';
+      i.value = valeur;
+      i.checked = r.erreurs.includes(valeur);
+      i.onchange = () => { r.erreurs = [...f.querySelectorAll('input:checked')].map(x => x.value); };
+      label.append(i, el('span', texte));
+      f.append(label);
+    }
+    suite.append(f);
+  };
+  for (const [note, texte, cls] of NOTES) {
+    const label = el('label', '', cls), i = el('input');
+    i.type = 'radio';
+    i.name = 'note-' + c;
+    i.value = note;
+    i.checked = donne?.note === note;
+    i.onchange = () => { reponses[c] = { note, texte: current.content[c], erreurs: [] }; saisie.confirme = false; message(''); erreurs(); };
+    label.append(i, el('span', texte));
+    choix.append(label);
+  }
+  erreurs();
+  return [h, colonnes, choix, suite, bas(bouton('Retour', () => voisin(-1), 'secondaire retour'), bouton('Suivant', () => {
+    if (!reponse(c)) { message('Choisissez une réponse avant de continuer.'); choix.querySelector('input').focus(); return; }
+    voisin(1);
+  }))];
+}
+
+function champTexte(id, texte, valeur, balise = 'textarea') {
+  const label = el('label', texte), zone = el(balise);
+  label.htmlFor = id;
+  zone.id = id;
+  zone.value = valeur;
+  return [label, zone];
+}
+function correction(c) {
+  const form = el('form', '', 'correction'), initial = current.content[c];
+  const [l1, texte] = champTexte('nouveau-texte', 'Écrivez le bon texte', initial);
+  const [l2, pourquoi] = champTexte('pourquoi', 'Pourquoi ce changement ?', '', 'input');
+  texte.rows = 9;
+  const envoyer = el('button', 'Enregistrer');
+  form.append(l1, texte, l2, pourquoi, bas(bouton('Annuler', () => { enCorrection = false; message(''); afficher(); }, 'secondaire'), envoyer));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (texte.value.trim() === initial.trim()) { message('Le texte n’a pas changé. Modifiez-le, ou touchez Annuler.'); return; }
+    if (texte.value.trim().length < 10) { message('Le texte est trop court.'); return; }
+    if (pourquoi.value.trim().length < 5) { message('Dites en quelques mots pourquoi vous changez le texte.'); pourquoi.focus(); return; }
+    envoyer.disabled = true;
+    try {
+      await api('/api/versions/' + current.id + '/corriger', 'POST', { content: { ...current.content, [c]: texte.value }, correction: pourquoi.value });
+      saisie.justification = '';
+      saisie.confirme = false;
+      await load();
+      afficher();
+      message('Correction enregistrée. Répondez maintenant à la question.', true);
+    } catch (err) { message(err.message); envoyer.disabled = false; }
+  };
+  return form;
+}
+
+function nombres() {
+  const liste = el('ul', '', 'constats');
+  for (const t of anomalies()) liste.append(el('li', t));
+  const [label, zone] = champTexte('justification', 'Expliquez pourquoi c’est normal', saisie.justification);
+  zone.rows = 4;
+  zone.oninput = () => { saisie.justification = zone.value; };
+  return [el('h1', 'Des chiffres à vérifier'), el('p', 'L’ordinateur a trouvé une différence. S’il a raison, revenez corriger le texte.'), liste, label, zone,
+    bas(bouton('Retour', () => voisin(-1), 'secondaire retour'), bouton('Suivant', () => voisin(1)))];
+}
+
+function decision() {
+  const manque = champs.find(c => !reponse(c));
+  if (manque) {
+    const p = el('p', 'Il manque une réponse : ' + CHAMPS[manque].court.toLowerCase() + '.');
+    return [el('h1', 'Presque fini'), p, bas(bouton('Répondre', () => aller(manque)))];
+  }
+  const problemes = champs.filter(c => reponse(c).note < 2);
+  const nombresFlous = anomalies().length && saisie.justification.trim().length < 20;
+  const possible = !problemes.length && !nombresFlous;
+  const resume = el('ul', '', 'resume');
+  for (const c of champs) {
+    const li = el('li'), [, texte, cls] = NOTES.find(n => n[0] === reponse(c).note);
+    li.append(el('span', CHAMPS[c].court), el('strong', texte, cls), bouton('Revoir', () => aller(c), 'discret'));
+    li.lastChild.setAttribute('aria-label', 'Revoir : ' + CHAMPS[c].court);
+    resume.append(li);
+  }
+  const contenu = [el('h1', possible ? 'Publier cette fiche ?' : 'La fiche n’est pas prête'), resume];
+  if (nombresFlous) {
+    const p = el('p', 'Un chiffre n’est pas expliqué. ');
+    p.append(bouton('Expliquer le chiffre', () => aller('nombres'), 'discret'));
+    contenu.push(p);
+  }
+  if (problemes.length) contenu.push(el('p', 'Pour publier, les 4 réponses doivent être « Oui ». Corrigez le texte, ou refusez la fiche.'));
+  const [label, pseudo] = champTexte('pseudo', 'Votre surnom', saisie.pseudo, 'input');
+  pseudo.maxLength = 60;
+  pseudo.autocomplete = 'off';
+  pseudo.oninput = () => { saisie.pseudo = pseudo.value; };
+  const aide = el('p', 'Ne mettez pas votre vrai nom.', 'aide');
+  aide.id = 'aide-pseudo';
+  pseudo.setAttribute('aria-describedby', aide.id);
+  contenu.push(label, aide, pseudo);
+  const boutons = [bouton('Refuser la fiche', () => envoyer('refuser'), possible ? 'secondaire' : ''), bouton('Retour', () => voisin(-1), 'secondaire retour')];
+  if (possible) {
+    const l = el('label', '', 'confirme'), i = el('input');
+    i.type = 'checkbox';
+    i.id = 'confirmed';
+    i.checked = saisie.confirme;
+    i.onchange = () => { saisie.confirme = i.checked; };
+    l.append(i, el('span', 'J’ai bien comparé la fiche avec le rapport : les dates, les personnes et les limites.'));
+    contenu.push(l, el('p', 'Après publication, tout le monde pourra lire la fiche.'));
+    boutons.unshift(bouton('Publier la fiche', () => envoyer('publier')));
+  }
+  return [...contenu, bas(...boutons)];
+}
+async function envoyer(choix) {
+  if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.'); $('#pseudo').focus(); return; }
+  if (choix === 'publier' && !saisie.confirme) { message('Cochez la case pour dire que vous avez bien comparé.'); $('#confirmed').focus(); return; }
+  const boutons = [...$('#etape').querySelectorAll('button')];
+  boutons.forEach(b => { b.disabled = true; });
+  try {
+    await api('/api/versions/' + current.id + '/relire', 'POST', {
+      pseudonyme: saisie.pseudo.trim(),
+      chiffres: reponse('chiffres').note,
+      // Les constats regroupent résultat et points d'attention : la note la plus basse compte.
+      constats: Math.min(reponse('resultat').note, reponse('limites').note),
+      recommandations: reponse('recommandations').note,
+      erreurs_graves: [...new Set(champs.flatMap(c => reponse(c).erreurs))],
+      justification_nombres: saisie.justification,
+      confirmation_sources: saisie.confirme,
+      decision: choix,
+    });
+    nettoyer();
+    await load();
+    etape = 'fin';
+    afficher();
+  } catch (err) { message(err.message); boutons.forEach(b => { b.disabled = false; }); }
+}
+function fin() {
+  const publiee = donnees.published_version === current.id && donnees.reviews[0]?.payload.decision === 'publier';
+  const actions = bas();
+  if (publiee) { const a = el('a', 'Voir la fiche', 'bouton'); a.href = '/'; actions.append(a); }
+  actions.append(bouton('Revenir au début', () => aller('debut'), 'secondaire'));
+  return [el('h1', publiee ? 'C’est fait. La fiche est publiée.' : 'C’est noté. La fiche est refusée.'),
+    el('p', publiee ? 'Tout le monde peut la lire. Merci !' : 'Rien de nouveau n’est publié. Merci pour votre vérification.'), actions];
+}
+
+function outils() {
+  const date = v => new Date(v.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+  $('#version').textContent = 'Version ' + current.id + ', enregistrée le ' + date(current) + '.';
+  $('#facts').replaceChildren(...current.source.facts.map(f => {
+    const d = el('div', '', 'fait');
+    d.append(el('h3', f.id + ' : ' + f.type));
+    for (const [k, v] of Object.entries(f)) if (!['id', 'type'].includes(k)) d.append(el('p', k + ' : ' + (k === 'champs' ? v.map(c => CHAMPS[c].court).join(', ') : v)));
+    return d;
+  }));
+  $('#history').replaceChildren(...donnees.versions.map(v => {
+    const d = el('details');
+    d.append(el('summary', 'Version ' + v.id + ', ' + date(v)), el('p', v.correction));
+    for (const c of champs) d.append(el('h3', CHAMPS[c].court), el('p', v.content[c]));
+    const relectures = donnees.reviews.filter(r => r.version_id === v.id);
+    d.append(el('h3', 'Décisions'));
+    if (!relectures.length) d.append(el('p', 'Aucune décision pour cette version.'));
+    for (const r of relectures) {
+      const p = r.payload;
+      d.append(el('p', p.pseudonyme + ' : ' + (p.decision === 'publier' ? 'publiée' : 'refusée') + ', ' + date(r) + '. Chiffres ' + p.chiffres + '/2, constats ' + p.constats + '/2, conseils ' + p.recommandations + '/2.'));
+      if (p.erreurs_graves.length) d.append(el('p', 'Erreurs : ' + p.erreurs_graves.join(', ') + '.'));
+      if (p.justification_nombres) d.append(el('p', 'Explication : ' + p.justification_nombres));
+    }
+    return d;
+  }));
+}
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  token = $('#token').value;
+  try { await load(); message(''); aller('debut'); } catch (err) { token = ''; message(err.message); }
+});
+$('#logout').onclick = () => { token = ''; location.reload(); };
+$('#generate').onclick = async () => {
+  if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.'); return; }
+  $('#generate').disabled = true;
+  try { await api('/api/generer', 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message); } finally { $('#generate').disabled = false; }
+};
+for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
+  try {
+    const u = URL.createObjectURL(await (await api('/api/export?format=' + format)).blob()), a = el('a');
+    a.href = u;
+    a.download = 'journal-clair-eval.' + format;
+    a.click();
+    URL.revokeObjectURL(u);
+  } catch (err) { message(err.message); }
+};
+(async () => {
+  try {
+    const r = await fetch('/api/config');
+    if (!r.ok) throw Error('La page ne s’ouvre pas. Rechargez-la.');
+    openPrototype = (await r.json()).open_prototype;
+    if (openPrototype) { await load(); aller('debut', false); } else $('#login').hidden = false;
+  } catch (err) { message(err.message); }
+})();

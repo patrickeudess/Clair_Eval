@@ -27,6 +27,12 @@
       "text": "Intensifier le plaidoyer afin de promouvoir la réalisation et la mise en œuvre des points essentiels décrits dans le document de passation, en s’appuyant sur les conclusions de cette évaluation à mi-parcours concernant son influence sur l'efficacité et l'efficience du programme. Le PAM peut soutenir le processus de plusieurs manières en : a. sensibilisant les parties prenantes concernées et proposant des solutions adaptées pour réduire les disparités identifiées par le gouvernement ; b. renforçant le plaidoyer en vue de la signature par la Côte d’Ivoire des engagements de la Coalition pour les repas scolaires, puis alignant les actions sur ces engagements une fois formalisés ; c. révisant le plan de transition et définissant de nouveaux calendriers réalistes ; d. réévaluant à la baisse le nombre de jours pris en charge par le gouvernement afin de susciter son adhésion et créer une dynamique initiale."
     }
   ],
+  "passages_par_champ": {
+    "resultat": ["efficacite-12"],
+    "chiffres": ["efficacite-12"],
+    "limites": ["efficacite-12", "durabilite-21"],
+    "recommandations": ["recommandation-1"]
+  },
   "facts": [
     {
       "id": "F1",

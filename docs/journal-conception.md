@@ -37,3 +37,14 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
 - Ces emplacements sont un choix éditorial à valider par les relecteurs.
 - Les versions contrôlées avec l’ancienne méthode sont recontrôlées à la lecture ; leur résultat
   initial reste enregistré et exporté.
+
+## Interface simplifiée
+
+- Une seule idée par écran, phrases courtes, gros boutons, dessin et mot ensemble.
+- Lecture à voix haute par le navigateur, sans service ajouté. Elle dépend de l’appareil.
+- Les textes longs s’ouvrent par « Lire la suite » ; aucun mot de la fiche n’est retiré.
+- L’atelier garde les trois notes, les erreurs graves et les blocages côté serveur ; seule leur
+  présentation change. Une réponse est annulée si le texte comparé est modifié.
+- Les outils avancés (exports, faits, versions) sont regroupés dans « Plus d’options ».
+- Les passages liés à chaque champ sont un choix éditorial à valider par les relecteurs.
+- Cette simplicité reste à vérifier avec des personnes peu à l’aise avec l’écrit.

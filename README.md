@@ -25,9 +25,12 @@ uvicorn app.main:app --host 0.0.0.0 --port 3000 --no-access-log
 ```
 
 Ouvrir `http://localhost:3000`, puis `/relecture` et saisir la clé de relecture.
-Lire les trois passages ; corriger si nécessaire ; enregistrer une nouvelle version ;
-remplir les trois notes, le pseudonyme et les réserves ; justifier les anomalies ;
-confirmer la comparaison aux sources ; publier. La vue citoyenne montre alors la fiche.
+L'atelier pose une question par écran : la fiche dit-elle la même chose que le rapport ?
+Corriger si nécessaire, expliquer les chiffres signalés, donner un surnom, confirmer, puis
+publier ou refuser. La note des constats est la plus basse entre résultat et points d'attention.
+La vue citoyenne montre alors la fiche en quatre questions, avec les passages du rapport
+(`passages_par_champ` dans le corpus) et un bouton « Écouter » si l'appareil a une voix française.
+La voix vient du navigateur ; certaines voix envoient le texte public de la fiche à leur fournisseur.
 En mode ouvert (`OPEN_PROTOTYPE=true`), les visiteurs de cette instance peuvent consulter et modifier les brouillons,
 exporter le journal et publier après la grille de relecture. Les pseudonymes ne sont pas vérifiés.
 Les comptes et rôles restent une perspective ; ne pas présenter les validations comme officielles.

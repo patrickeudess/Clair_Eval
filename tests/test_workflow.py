@@ -87,11 +87,21 @@ def test_accents_preserved(client):
     assert 'Tu rédiges une proposition NON VALIDÉE' in version['prompt']
 
 
-def test_every_score_offers_all_marks():
-    page=(ROOT/'app/static/relecture.html').read_text(encoding='utf-8')
-    for field in ['chiffres','constats','recommandations']:
-        select=re.search(rf'<select id="score-{field}".*?</select>',page,re.S).group()
-        assert re.findall(r'<option value="(\d?)">',select)==['','0','1','2']
+def test_every_question_offers_all_marks():
+    script=(ROOT/'app/static/review.js').read_text(encoding='utf-8')
+    notes=script[script.index('const NOTES'):script.index('const ERREURS')]
+    assert re.findall(r'\[(\d),',notes)==['2','1','0']
+    for error in ['chiffre modifié','constat inversé','recommandation inventée','autre erreur grave']:
+        assert error in script
+
+
+def test_publication_shows_its_source_passages(client):
+    client.post('/api/versions/1/relire',headers=AUTH,json=review())
+    source=client.get('/api/publication').json()['source']
+    ids={p['id'] for p in source['passages']}
+    assert set(source['passages_par_champ'])=={'resultat','chiffres','limites','recommandations'}
+    assert all(wanted and set(wanted)<=ids for wanted in source['passages_par_champ'].values())
+    assert 'facts' not in source and 'brouillon' not in source
 
 
 @pytest.mark.parametrize('value',[None,'','false','oui','1'])

@@ -1,0 +1,117 @@
+// Éléments partagés par la vue citoyenne et l'atelier.
+const CHAMPS = {
+  resultat: { court: 'Résultat', question: 'Quel est le résultat ?' },
+  chiffres: { court: 'Chiffres', question: 'Quels sont les chiffres ?' },
+  limites: { court: 'Attention', question: 'À quoi faut-il faire attention ?' },
+  recommandations: { court: 'Conseils', question: 'Que conseillent les évaluateurs ?' },
+};
+const DESSINS = {
+  resultat: 'M6 3h9l4 4v14H6zM9.5 11h6M9.5 15.5h6',
+  chiffres: 'M5 20v-7M12 20V4M19 20v-11',
+  limites: 'M12 3.5L2.5 20h19zM12 10v4.5M12 17.2v.3',
+  recommandations: 'M4 5h16v11h-9l-5 4v-4H4z',
+  ecouter: 'M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
+  arreter: 'M6 6h12v12H6z',
+};
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function dessin(nom) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', DESSINS[nom]);
+  svg.append(p);
+  return svg;
+}
+function bouton(text, action, cls) {
+  const b = el('button', text, cls);
+  b.type = 'button';
+  b.onclick = action;
+  return b;
+}
+function phrases(text) {
+  return text.trim().split(/(?<=[.!?])\s+/);
+}
+// Une phrase par ligne ; la suite s'ouvre d'un geste pour ne pas fatiguer.
+function texteAere(text, visibles = 4) {
+  const bloc = el('div', '', 'texte'), toutes = phrases(text);
+  const debut = toutes.length <= visibles + 1 ? toutes : toutes.slice(0, visibles);
+  for (const p of debut) bloc.append(el('p', p));
+  const suite = toutes.slice(debut.length);
+  if (suite.length) {
+    const b = bouton('Lire la suite (' + suite.length + ' phrases)', () => {
+      const ajouts = suite.map(p => el('p', p));
+      b.replaceWith(...ajouts);
+      ajouts[0].tabIndex = -1;
+      ajouts[0].focus();
+    }, 'discret');
+    bloc.append(b);
+  }
+  return bloc;
+}
+
+// Lecture à voix haute par le navigateur, phrase par phrase.
+const Voix = {
+  actif: null,
+  disponible() {
+    if (!('speechSynthesis' in window)) return false;
+    const voix = speechSynthesis.getVoices();
+    return !voix.length || voix.some(v => v.lang.toLowerCase().startsWith('fr'));
+  },
+  stop() {
+    if (!this.actif) return;
+    const fin = this.actif;
+    this.actif = null;
+    speechSynthesis.cancel();
+    fin();
+  },
+  bouton(lire) {
+    const b = bouton('', null, 'ecouter');
+    const etat = (nom, text) => b.replaceChildren(dessin(nom), el('span', text));
+    const repos = () => etat('ecouter', 'Écouter');
+    let lecture = null;
+    repos();
+    b.hidden = !this.disponible();
+    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => { b.hidden = !this.disponible(); });
+    b.onclick = () => {
+      const enCours = lecture && this.actif === lecture;
+      this.stop();
+      if (enCours) return;
+      // Une fonction neuve par lecture : les événements d'une lecture arrêtée sont ignorés.
+      const cetteLecture = lecture = this.actif = () => repos();
+      etat('arreter', 'Arrêter');
+      const francaise = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('fr'));
+      const liste = lire().flatMap(phrases);
+      liste.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p);
+        u.lang = 'fr-FR';
+        u.rate = 0.9;
+        if (francaise) u.voice = francaise;
+        u.onerror = () => { if (this.actif === cetteLecture) this.stop(); };
+        if (i === liste.length - 1) u.onend = u.onerror;
+        speechSynthesis.speak(u);
+      });
+    };
+    return b;
+  },
+};
+window.addEventListener('pagehide', () => Voix.stop());
+
+function passagesDuChamp(source, champ) {
+  const ids = source.passages_par_champ?.[champ];
+  const choisis = ids ? source.passages.filter(p => ids.includes(p.id)) : [];
+  return choisis.length ? choisis : source.passages;
+}
+function passage(p, url) {
+  const bloc = el('div', '', 'passage'), lien = el('a', 'Ouvrir le rapport, page ' + p.page_pdf);
+  lien.href = url + '#page=' + p.page_pdf;
+  lien.target = '_blank';
+  lien.rel = 'noopener';
+  bloc.append(el('blockquote', p.text), lien);
+  return bloc;
+}

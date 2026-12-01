@@ -162,8 +162,11 @@ def create_app(db_path=None):
             if not row:
                 return {'published': False}
             v = get_version(con, row[0])
+            reference = control_source(v['source'])
             return {'published': True, 'version': v['id'], 'content': v['content'],
-                    'source': {k: v['source'][k] for k in ('title', 'url', 'period', 'references')},
+                    'source': {k: reference[k] for k in ('title', 'url', 'period', 'references')} | {
+                        'passages': [{k: p[k] for k in ('id', 'page_pdf', 'section', 'text')} for p in reference['passages']],
+                        'passages_par_champ': reference.get('passages_par_champ')},
                     'mention': 'relue par une personne'}
 
     @app.get('/api/atelier', dependencies=[Depends(auth)])
@@ -173,7 +176,8 @@ def create_app(db_path=None):
             pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
             return {'versions': [get_version(con, i) for i in ids],
                     'reviews': [dict(r) | {'payload': json.loads(r['payload'])} for r in con.execute('SELECT * FROM reviews ORDER BY id DESC')],
-                    'published_version': pub[0] if pub else None}
+                    'published_version': pub[0] if pub else None,
+                    'passages_par_champ': source.get('passages_par_champ')}
 
     @app.post('/api/versions/{vid}/corriger', dependencies=[Depends(auth)])
     def edit(vid: int, body: Edit):
