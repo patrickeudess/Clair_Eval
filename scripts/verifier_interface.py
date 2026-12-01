@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory() as tmp:
-    env=os.environ|{'DATABASE_PATH':tmp+'/qa.sqlite','REVIEW_TOKEN':'qa-ephemeral-token'}
+    env=os.environ|{'DATABASE_PATH':tmp+'/qa.sqlite','REVIEW_TOKEN':'qa-ephemeral-token','OPEN_PROTOTYPE':'false'}
     process=subprocess.Popen([str(ROOT/'.venv/bin/python'),'-m','uvicorn','app.main:app','--port','3001','--no-access-log'],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(50):

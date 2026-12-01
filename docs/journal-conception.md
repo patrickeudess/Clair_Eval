@@ -16,3 +16,9 @@
 - SQLite convient à un prototype sur une instance, pas à plusieurs réplicas sans adaptation.
 - Une modification laisse la dernière version validée en ligne ; la nouvelle attend sa propre validation.
 - La génération API en ligne et les engagements de confidentialité du fournisseur doivent être vérifiés avant usage réel.
+
+## Adaptation demandée : prototype sans clé
+
+OPEN_PROTOTYPE=true ouvre l’atelier sans authentification. La grille de fidélité et les
+blocages de publication demeurent actifs. Comptes, rôles et vérification des relecteurs
+sont reportés aux perspectives du mémoire. L’aperçu Cloud reste privé à son propriétaire.

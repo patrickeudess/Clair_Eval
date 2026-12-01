@@ -91,6 +91,8 @@ def create_app(db_path=None):
                  json.dumps(content, ensure_ascii=False), 'Proposition initiale, non relue.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
 
     def auth(authorization: str = Header(default='')):
+        if os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true':
+            return
         token = os.getenv('REVIEW_TOKEN', '')
         if not token:
             raise HTTPException(503, 'Configurer REVIEW_TOKEN pour activer la relecture.')
@@ -114,6 +116,10 @@ def create_app(db_path=None):
         response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         response.headers['Cache-Control'] = 'no-store'
         return response
+
+    @app.get('/api/config')
+    def config():
+        return {'open_prototype': os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true'}
 
     @app.get('/health')
     def health():

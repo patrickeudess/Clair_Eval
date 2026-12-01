@@ -6,6 +6,7 @@ from app.main import create_app, check, numbers
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.setenv('OPEN_PROTOTYPE', 'false')
     monkeypatch.setenv('REVIEW_TOKEN', 'test-only-token')
     monkeypatch.delenv('LLM_API_KEY', raising=False)
     return TestClient(create_app(tmp_path/'test.sqlite'))
@@ -67,3 +68,13 @@ def test_unexplained_numeric_change_blocks(client):
     assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre changé pour tester le contrôle.'}).status_code==200
     assert client.post('/api/versions/2/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
     assert not client.get('/api/publication').json()['published']
+
+
+def test_open_prototype_keeps_review_gate(tmp_path, monkeypatch):
+    monkeypatch.setenv('OPEN_PROTOTYPE','true')
+    c=TestClient(create_app(tmp_path/'open.sqlite'))
+    assert c.get('/api/config').json()['open_prototype']
+    assert c.get('/api/atelier').status_code==200
+    assert c.get('/api/export').status_code==200
+    assert c.post('/api/versions/1/relire',json=review(chiffres=0)).status_code==422
+    assert not c.get('/api/publication').json()['published']

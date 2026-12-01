@@ -16,17 +16,20 @@ cp .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Placer la valeur générée dans `REVIEW_TOKEN` dans `.env` (ne pas la publier).
+Le prototype démarre sans clé (`OPEN_PROTOTYPE=true`). Pour réactiver la protection,
+mettre `OPEN_PROTOTYPE=false` et placer la valeur générée dans `REVIEW_TOKEN` dans `.env`.
 
 ```sh
 uvicorn app.main:app --host 0.0.0.0 --port 3000 --no-access-log
 ```
 
-Ouvrir `http://localhost:3000`, puis `/relecture`. Saisir la clé de relecture.
+Ouvrir `http://localhost:3000`, puis `/relecture`. En mode expérimental, aucun accès par clé n’est demandé.
 Lire les trois passages ; corriger si nécessaire ; enregistrer une nouvelle version ;
 remplir les trois notes, le pseudonyme et les réserves ; justifier les anomalies ;
 confirmer la comparaison aux sources ; publier. La vue citoyenne montre alors la fiche.
-Les brouillons et les exports nécessitent la clé. Ne pas partager cette clé avec les citoyens.
+En mode ouvert, les visiteurs de cette instance peuvent consulter et modifier les brouillons,
+exporter le journal et publier après la grille de relecture. Les pseudonymes ne sont pas vérifiés.
+Les comptes et rôles restent une perspective ; ne pas présenter les validations comme officielles.
 
 ## Source et limites
 
