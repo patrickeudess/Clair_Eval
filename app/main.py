@@ -126,9 +126,36 @@ def create_app(db_path=None):
         return {'status': 'ok'}
 
     @app.get('/')
-    @app.get('/f/cantines')
     def home():
+        return FileResponse(ROOT / 'app/static/catalogue.html')
+
+    @app.get('/f/cantines')
+    def fiche():
         return FileResponse(ROOT / 'app/static/index.html')
+
+    def catalogue_data():
+        reports = json.loads((ROOT / 'corpus/catalogue.json').read_text())
+        with connection() as con:
+            pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
+        for report in reports:
+            report['summary_status'] = ('available' if pub else 'pending') if report['summary_key'] else 'unavailable'
+        return reports
+
+    @app.get('/api/catalogue')
+    def catalogue():
+        return {'reports': catalogue_data(), 'scope': 'Sélection de rapports publics concernant la Côte d’Ivoire. Catalogue non exhaustif.'}
+
+    @app.get('/api/rapports/{report_id}')
+    def report_detail(report_id: str):
+        report = next((r for r in catalogue_data() if r['id'] == report_id), None)
+        if report is None:
+            raise HTTPException(404, 'Rapport introuvable.')
+        return report
+
+    @app.get('/rapports/{report_id}')
+    def report_page(report_id: str):
+        report_detail(report_id)
+        return FileResponse(ROOT / 'app/static/rapport.html')
 
     @app.get('/relecture')
     def review_page():

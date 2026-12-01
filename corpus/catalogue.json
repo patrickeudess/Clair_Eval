@@ -1,0 +1,238 @@
+[
+  {
+    "id": "cantines-2025",
+    "title": "Cantines scolaires : évaluation à mi-parcours du programme 2020–2026",
+    "organisation": "PAM",
+    "year": 2025,
+    "year_note": "Rapport daté d’avril 2025",
+    "period": "Septembre 2021 – avril 2024",
+    "type": "Évaluation",
+    "categories": [
+      "Éducation",
+      "Alimentation et agriculture"
+    ],
+    "zones": [
+      "Poro",
+      "Bagoué",
+      "Tchologo",
+      "Bounkani",
+      "Gontougo",
+      "Bafing",
+      "Cavally"
+    ],
+    "source_url": "https://www.wfp.org/publications/cote-divoire-mcgovern-dole-food-education-and-child-nutrition-2021-2026-evaluations",
+    "description": "Examen de la mise en œuvre du programme McGovern-Dole, de ses résultats intermédiaires et des conditions de pérennisation des cantines.",
+    "language": "Français",
+    "pdf_url": "https://wfp.tind.io/nanna/record/131024/files/ELR%203635%20v.1-French.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+    "checked_on": "2026-12-01",
+    "summary_key": "cantines"
+  },
+  {
+    "id": "cantines-phase-1",
+    "title": "Cantines scolaires : évaluation finale de la première phase",
+    "organisation": "PAM",
+    "year": 2024,
+    "year_note": "Notice publiée le 12 janvier 2024 ; période étudiée : 2015–2021",
+    "period": "2015–2021",
+    "type": "Évaluation",
+    "categories": [
+      "Éducation",
+      "Alimentation et agriculture"
+    ],
+    "zones": [
+      "Poro",
+      "Bagoué",
+      "Tchologo",
+      "Bounkani",
+      "Gontougo",
+      "Bafing",
+      "Cavally"
+    ],
+    "source_url": "https://www.wfp.org/publications/cote-divoire-final-and-baseline-evaluations-support-integrated-school-feeding",
+    "description": "Évaluation de la première phase du programme, avec comparaison aux situations de référence et de mi-parcours.",
+    "language": "Anglais",
+    "pdf_url": null,
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "cantines-premiere-mi-parcours",
+    "title": "Alimentation scolaire : première évaluation à mi-parcours",
+    "organisation": "PAM",
+    "year": 2018,
+    "year_note": "Année de fin de la période étudiée ; la date de la notice est antérieure à cette fin de période",
+    "period": "Septembre 2016 – juin 2018",
+    "type": "Évaluation",
+    "categories": [
+      "Éducation",
+      "Alimentation et agriculture"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.wfp.org/publications/cote-divoire-school-feeding-mid-term-evaluation",
+    "description": "Évaluation des premières années du programme intégré de cantines scolaires. Rapports disponibles en français et en anglais.",
+    "language": "Français",
+    "pdf_url": null,
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "strategie-pam-2025",
+    "title": "Évaluation du plan stratégique du PAM en Côte d’Ivoire",
+    "organisation": "PAM",
+    "year": 2025,
+    "year_note": "Notice publiée le 16 septembre 2025",
+    "period": "2019–2025",
+    "type": "Évaluation",
+    "categories": [
+      "Alimentation et agriculture",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.wfp.org/publications/evaluation-cote-divoire-wfp-country-strategic-plan-2019-2025",
+    "description": "Évaluation de la stratégie pays : nutrition, repas scolaires, résilience et capacités nationales. Un rapport succinct est disponible en français.",
+    "language": "Français (rapport succinct) ; anglais (rapport complet)",
+    "pdf_url": "https://executiveboard.wfp.org/document_download/WFP-0000168815",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "unicef-2024",
+    "title": "UNICEF Côte d’Ivoire : rapport annuel 2024",
+    "organisation": "UNICEF",
+    "year": 2024,
+    "year_note": "Année du bilan ; date de publication non précisée sur la notice",
+    "period": "Année 2024",
+    "type": "Rapport annuel",
+    "categories": [
+      "Santé",
+      "Éducation",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.unicef.org/cotedivoire/documents/rapport-annuel-2024",
+    "description": "Bilan des interventions pour les enfants : santé, éducation et inclusion. Il s’agit d’un rapport d’activité, pas d’une évaluation indépendante.",
+    "language": "Français",
+    "pdf_url": "https://www.unicef.org/cotedivoire/media/8631/file/CIV%20Rapport%20annuel%202024_final.pdf.pdf",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "unicef-2023",
+    "title": "UNICEF Côte d’Ivoire : rapport annuel 2023",
+    "organisation": "UNICEF",
+    "year": 2023,
+    "year_note": "Année du bilan ; date de publication non précisée sur la notice",
+    "period": "Année 2023",
+    "type": "Rapport annuel",
+    "categories": [
+      "Santé",
+      "Éducation",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.unicef.org/cotedivoire/documents/rapport-annuel-2023",
+    "description": "Bilan couvrant la santé maternelle et infantile, l’éducation, la protection de l’enfance et les services essentiels.",
+    "language": "Français",
+    "pdf_url": "https://www.unicef.org/cotedivoire/media/8646/file/Rapport%202023%20-%20UNICEF%20-%20Version%20finale.pdf.pdf",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "eau-assainissement",
+    "title": "Le droit à l’eau, à l’assainissement et à l’hygiène",
+    "organisation": "UNICEF",
+    "year": 2021,
+    "year_note": "Publication : août 2021",
+    "period": "Analyse publiée en août 2021 ; données de plusieurs années",
+    "type": "Étude de situation",
+    "categories": [
+      "Eau et assainissement",
+      "Santé"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.unicef.org/cotedivoire/rapports/le-droit-%C3%A0-leau-lassainissement-et-lhygi%C3%A8ne",
+    "description": "Analyse de l’accès aux services d’eau, d’assainissement et d’hygiène et des disparités entre ménages et territoires.",
+    "language": "Français",
+    "pdf_url": "https://www.unicef.org/cotedivoire/media/3166/file/Le%20droit%20%C3%A0%20l%E2%80%99eau,%20l%E2%80%99assainissement%20et%20l%E2%80%99hygi%C3%A8ne.pdf",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "sante-enfants-femmes",
+    "title": "Le droit des enfants et des femmes à la santé",
+    "organisation": "UNICEF",
+    "year": 2021,
+    "year_note": "Publication : août 2021",
+    "period": "Analyse publiée en août 2021 ; données de plusieurs années",
+    "type": "Étude de situation",
+    "categories": [
+      "Santé",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://www.unicef.org/cotedivoire/rapports/le-droit-des-enfants-et-des-femmes-%C3%A0-la-sant%C3%A9",
+    "description": "Analyse des obstacles à la santé des enfants et des femmes, des facteurs sociaux et de l’accès aux services de prévention et de soins.",
+    "language": "Français",
+    "pdf_url": "https://www.unicef.org/cotedivoire/media/3156/file/Le%20droit%20des%20enfants%20et%20des%20femmes%20%C3%A0%20la%20sant%C3%A9.pdf",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "nations-unies-2024",
+    "title": "Nations Unies en Côte d’Ivoire : rapport annuel 2024",
+    "organisation": "Nations Unies",
+    "year": 2024,
+    "year_note": "Année du bilan ; publication de la notice : 4 août 2025",
+    "period": "Année 2024",
+    "type": "Rapport annuel",
+    "categories": [
+      "Développement et gouvernance",
+      "Environnement",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://cotedivoire.un.org/fr/299170-rapport-annuel-2024-des-nations-unies-en-c%C3%B4te-divoire",
+    "description": "Bilan de la coopération avec la Côte d’Ivoire : développement, inclusion sociale, résilience climatique et gouvernance.",
+    "language": "Français",
+    "pdf_url": "https://cotedivoire.un.org/fr/download/189210/299170",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  },
+  {
+    "id": "nations-unies-2023",
+    "title": "Nations Unies en Côte d’Ivoire : rapport annuel 2023",
+    "organisation": "Nations Unies",
+    "year": 2023,
+    "year_note": "Année du bilan ; fichier diffusé dans le répertoire de mai 2024",
+    "period": "Année 2023",
+    "type": "Rapport annuel",
+    "categories": [
+      "Développement et gouvernance",
+      "Environnement",
+      "Protection sociale"
+    ],
+    "zones": [
+      "Côte d’Ivoire"
+    ],
+    "source_url": "https://cotedivoire.un.org/sites/default/files/2024-05/RAPPORT%20ANNUEL%202023_NATIONS%20UNIES%20CI_0.pdf",
+    "description": "Bilan de l’appui aux priorités nationales : développement économique, services sociaux, gouvernance et environnement.",
+    "language": "Français",
+    "pdf_url": "https://cotedivoire.un.org/sites/default/files/2024-05/RAPPORT%20ANNUEL%202023_NATIONS%20UNIES%20CI_0.pdf",
+    "checked_on": "2026-12-01",
+    "summary_key": null
+  }
+]

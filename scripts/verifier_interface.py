@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page=browser.new_page(viewport={'width':1365,'height':900})
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
-            page.goto('http://127.0.0.1:3001/')
+            page.goto('http://127.0.0.1:3001/f/cantines')
             page.get_by_text('La première fiche est en préparation').wait_for()
             page.goto('http://127.0.0.1:3001/relecture')
             page.locator('#token').fill('qa-ephemeral-token')
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('[value="constat inversé"]').uncheck()
             page.get_by_role('button',name='Valider et publier cette version').click()
             page.get_by_text('Fiche publiée.',exact=False).wait_for()
-            page.goto('http://127.0.0.1:3001/')
+            page.goto('http://127.0.0.1:3001/f/cantines')
             page.get_by_text('relue par une personne',exact=True).wait_for()
             assert page.get_by_text('25 jours',exact=False).count()>0
             page.set_viewport_size({'width':390,'height':844})
@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.get_by_role('button',name='Enregistrer une nouvelle version').click()
             page.get_by_text('Nouvelle version enregistrée.',exact=False).wait_for()
             assert 'Version 2' in page.locator('#version').inner_text()
-            page.goto('http://127.0.0.1:3001/')
+            page.goto('http://127.0.0.1:3001/f/cantines')
             page.get_by_text('relue par une personne',exact=True).wait_for()
             assert 'Une correction de test' not in page.locator('#publication').inner_text()
             assert not errors, errors

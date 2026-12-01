@@ -80,3 +80,22 @@ Ne pas entrer de données personnelles dans les textes de correction.
 Faire valider la première fiche, puis mener le test exploratoire décrit dans
 `docs/protocole-utilisabilite.md`. Ajouter ensuite les autres modules selon les résultats.
 La structure possède une langue `fr` ; langues locales et audio restent à concevoir.
+
+## Catalogue documentaire
+
+L’accueil `/` référence dix documents publics du PAM, de l’UNICEF et des Nations Unies.
+Recherche insensible aux accents, thèmes, organisme, année de référence, type de document,
+zone et disponibilité de fiche peuvent être combinés. Les filtres sont conservés dans l’URL.
+`/rapports/{id}` affiche la provenance, la période étudiée et les liens officiels.
+`/f/cantines` reste l’accès à la fiche publiée ; l’atelier est inchangé à `/relecture`.
+
+Le catalogue est une sélection non exhaustive, pas une collecte automatique de tout Internet.
+`corpus/catalogue.json` est la source éditoriale : une entrée par document, avec URL vérifiée,
+catégories, date de vérification et explication de l’année. Les présentations sont des notices,
+pas des synthèses validées de résultats. Les liens PDF sont externes et peuvent changer.
+Certains PDF volumineux n’ont pas pu être intégralement analysés par l’outil documentaire ;
+la page officielle de téléchargement est conservée dans chaque notice.
+
+Une seule fiche est actuellement préparée ; sa disponibilité publique dépend de la
+validation enregistrée. Les neuf autres rapports sont consultables sans fiche simplifiée.
+Ne jamais ajouter un statut « relu » directement au fichier catalogue : il vient de SQLite.
