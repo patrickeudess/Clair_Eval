@@ -1,0 +1,220 @@
+"""Prototype de relecture : aucune fiche publique sans validation explicite."""
+import csv
+from contextlib import contextmanager
+import hashlib
+import hmac
+import io
+import json
+import os
+import re
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+import httpx
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, ConfigDict
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / '.env')
+FIELDS = ('resultat', 'chiffres', 'limites', 'recommandations')
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def numbers(text):
+    # Conserver les décimales ; normaliser virgules et zéros finaux.
+    from decimal import Decimal
+    return sorted({format(Decimal(n.replace(',', '.')).normalize(), 'f') for n in re.findall(r'(?<!\w)\d+(?:[.,]\d+)?(?!\w)', text)})
+
+def check(source, content):
+    expected = set(numbers(' '.join(p['text'] for p in source['passages'])))
+    actual = set(numbers(' '.join(content.values())))
+    return {'manquants': sorted(expected - actual), 'nouveaux': sorted(actual - expected),
+            'avertissement': 'Ce contrôle ne vérifie ni le sens, ni les acteurs, ni la causalité. Une relecture reste obligatoire.'}
+
+class Content(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    resultat: str = Field(min_length=10, max_length=5000)
+    chiffres: str = Field(min_length=5, max_length=5000)
+    limites: str = Field(min_length=5, max_length=5000)
+    recommandations: str = Field(min_length=5, max_length=5000)
+
+class Edit(BaseModel):
+    content: Content
+    correction: str = Field(min_length=5, max_length=3000)
+
+class Review(BaseModel):
+    pseudonyme: str = Field(min_length=2, max_length=60, pattern=r'^[\w -]+$')
+    chiffres: int = Field(ge=0, le=2)
+    constats: int = Field(ge=0, le=2)
+    recommandations: int = Field(ge=0, le=2)
+    erreurs_graves: list[Literal['chiffre modifié', 'constat inversé', 'recommandation inventée', 'autre erreur grave']] = []
+    justification_nombres: str = Field(default='', max_length=3000)
+    confirmation_sources: bool
+    decision: Literal['publier', 'refuser']
+
+
+def create_app(db_path=None):
+    app = FastAPI(title='Clair_Eval', docs_url=None, redoc_url=None, openapi_url=None)
+    path = Path(db_path or os.getenv('DATABASE_PATH', ROOT / 'data/clair_eval.sqlite'))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    source = json.loads((ROOT / 'corpus/pam-2025.json').read_text())
+    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text()
+
+    @contextmanager
+    def connection():
+        con = sqlite3.connect(path)
+        con.row_factory = sqlite3.Row
+        try:
+            with con:
+                yield con
+        finally:
+            con.close()
+
+    with connection() as con:
+        con.executescript('''CREATE TABLE IF NOT EXISTS versions (
+        id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, model TEXT NOT NULL,
+        prompt TEXT NOT NULL, raw TEXT NOT NULL, content TEXT NOT NULL,
+        correction TEXT NOT NULL, source TEXT NOT NULL, checks TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY, version_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS publication (id INTEGER PRIMARY KEY CHECK(id=1), version_id INTEGER NOT NULL);''')
+        if not con.execute('SELECT id FROM versions LIMIT 1').fetchone():
+            content = source['brouillon']
+            con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)',
+                (now(), 'brouillon préparé avec Codex — sans appel API', prompt, json.dumps(content, ensure_ascii=False),
+                 json.dumps(content, ensure_ascii=False), 'Proposition initiale, non relue.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
+
+    def auth(authorization: str = Header(default='')):
+        token = os.getenv('REVIEW_TOKEN', '')
+        if not token:
+            raise HTTPException(503, 'Configurer REVIEW_TOKEN pour activer la relecture.')
+        if not hmac.compare_digest(authorization, 'Bearer ' + token):
+            raise HTTPException(401, 'Clé de relecture incorrecte.')
+
+    def get_version(con, vid):
+        row = con.execute('SELECT * FROM versions WHERE id=?', (vid,)).fetchone()
+        if row is None:
+            raise HTTPException(404, 'Version introuvable.')
+        d = dict(row)
+        for k in ('content', 'source', 'checks'):
+            d[k] = json.loads(d[k])
+        return d
+
+    @app.middleware('http')
+    async def headers(request, call_next):
+        response = await call_next(request)
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @app.get('/health')
+    def health():
+        return {'status': 'ok'}
+
+    @app.get('/')
+    @app.get('/f/cantines')
+    def home():
+        return FileResponse(ROOT / 'app/static/index.html')
+
+    @app.get('/relecture')
+    def review_page():
+        return FileResponse(ROOT / 'app/static/relecture.html')
+
+    @app.get('/api/publication')
+    def published():
+        with connection() as con:
+            row = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
+            if not row:
+                return {'published': False}
+            v = get_version(con, row[0])
+            return {'published': True, 'version': v['id'], 'content': v['content'],
+                    'source': {k: v['source'][k] for k in ('title', 'url', 'period', 'references')},
+                    'mention': 'relue par une personne'}
+
+    @app.get('/api/atelier', dependencies=[Depends(auth)])
+    def atelier():
+        with connection() as con:
+            ids = [r[0] for r in con.execute('SELECT id FROM versions ORDER BY id DESC')]
+            pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
+            return {'versions': [get_version(con, i) for i in ids],
+                    'reviews': [dict(r) | {'payload': json.loads(r['payload'])} for r in con.execute('SELECT * FROM reviews ORDER BY id DESC')],
+                    'published_version': pub[0] if pub else None}
+
+    @app.post('/api/versions/{vid}/corriger', dependencies=[Depends(auth)])
+    def edit(vid: int, body: Edit):
+        with connection() as con:
+            con.execute('BEGIN IMMEDIATE')
+            old = get_version(con, vid)
+            latest = con.execute('SELECT MAX(id) FROM versions').fetchone()[0]
+            if vid != latest:
+                raise HTTPException(409, 'Une version plus récente existe. Rechargez l’atelier.')
+            content = body.content.model_dump()
+            cur = con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)',
+                (now(), old['model'], old['prompt'], old['raw'], json.dumps(content, ensure_ascii=False), body.correction,
+                 json.dumps(old['source'], ensure_ascii=False), json.dumps(check(old['source'], content))))
+            return {'version': cur.lastrowid}
+
+    @app.post('/api/versions/{vid}/relire', dependencies=[Depends(auth)])
+    def review(vid: int, body: Review):
+        with connection() as con:
+            con.execute('BEGIN IMMEDIATE')
+            v = get_version(con, vid)
+            if vid != con.execute('SELECT MAX(id) FROM versions').fetchone()[0]:
+                raise HTTPException(409, 'Relisez la dernière version.')
+            if body.decision == 'publier':
+                if body.erreurs_graves or min(body.chiffres, body.constats, body.recommandations) < 2 or not body.confirmation_sources:
+                    raise HTTPException(422, 'Publication bloquée : sources confirmées, trois notes de 2 et aucune erreur grave requises.')
+                if (v['checks']['nouveaux'] or v['checks']['manquants']) and len(body.justification_nombres.strip()) < 20:
+                    raise HTTPException(422, 'Justifiez précisément chaque anomalie numérique (20 caractères minimum).')
+                con.execute('INSERT INTO publication VALUES(1,?) ON CONFLICT(id) DO UPDATE SET version_id=excluded.version_id', (vid,))
+            con.execute('INSERT INTO reviews VALUES(NULL,?,?,?)', (vid, now(), body.model_dump_json()))
+            return {'decision': body.decision, 'version': vid}
+
+    @app.post('/api/generer', dependencies=[Depends(auth)])
+    async def generate():
+        key, model = os.getenv('LLM_API_KEY'), os.getenv('LLM_MODEL')
+        if not key or not model:
+            raise HTTPException(503, 'Aucun fournisseur configuré. Le brouillon existant reste utilisable.')
+        try:
+            async with httpx.AsyncClient(timeout=30) as client:
+                response = await client.post(os.getenv('LLM_BASE_URL', 'https://api.openai.com/v1').rstrip('/') + '/chat/completions',
+                    headers={'Authorization': 'Bearer ' + key}, json={'model': model, 'store': False,
+                    'messages': [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': json.dumps(source['passages'], ensure_ascii=False)}],
+                    'response_format': {'type': 'json_object'}})
+                response.raise_for_status()
+                raw = response.json()['choices'][0]['message']['content']
+                content = Content.model_validate_json(raw).model_dump()
+        except (httpx.HTTPError, ValueError, KeyError, IndexError):
+            raise HTTPException(502, 'La génération a échoué ou son format est invalide. Aucun brouillon ajouté.')
+        with connection() as con:
+            cur = con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)', (now(), model, prompt, raw,
+                json.dumps(content, ensure_ascii=False), 'Nouvelle proposition API, à relire.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
+            return {'version': cur.lastrowid}
+
+    @app.get('/api/export', dependencies=[Depends(auth)])
+    def export(format: Literal['json', 'csv'] = 'json'):
+        data = atelier()
+        if format == 'json':
+            return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type='application/json', headers={'Content-Disposition': 'attachment; filename="journal.json"'})
+        out = io.StringIO()
+        writer = csv.writer(out)
+        writer.writerow(['version', 'date', 'modele', 'prompt', 'brut', 'corrections', 'final', 'source', 'controles', 'relectures'])
+        for v in data['versions']:
+            vals = [v['id'], v['created_at'], v['model'], v['prompt'], v['raw'], v['correction'], v['content'], v['source'], v['checks'], [r for r in data['reviews'] if r['version_id'] == v['id']]]
+            # Neutraliser les formules de tableur dans les exports CSV.
+            texts = [json.dumps(x, ensure_ascii=False) if isinstance(x, (dict,list)) else str(x) for x in vals]
+            writer.writerow(["'" + x if x.lstrip().startswith(('=', '+', '-', '@')) else x for x in texts])
+        return Response('\ufeff' + out.getvalue(), media_type='text/csv', headers={'Content-Disposition': 'attachment; filename="journal.csv"'})
+
+    app.mount('/static', StaticFiles(directory=ROOT / 'app/static'), name='static')
+    return app
+
+app = create_app()

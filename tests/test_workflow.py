@@ -1,0 +1,69 @@
+import json
+import sqlite3
+import pytest
+from fastapi.testclient import TestClient
+from app.main import create_app, check, numbers
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv('REVIEW_TOKEN', 'test-only-token')
+    monkeypatch.delenv('LLM_API_KEY', raising=False)
+    return TestClient(create_app(tmp_path/'test.sqlite'))
+
+AUTH={'Authorization':'Bearer test-only-token'}
+def atelier(c): return c.get('/api/atelier',headers=AUTH).json()
+def review(**updates):
+    return dict(pseudonyme='Testeur A',chiffres=2,constats=2,recommandations=2,erreurs_graves=[],justification_nombres='Les écarts correspondent à la numérotation des paragraphes sources.',confirmation_sources=True,decision='publier')|updates
+
+def test_no_draft_leak(client):
+    assert client.get('/api/publication').json()=={'published':False}
+    assert client.get('/api/atelier').status_code==401
+    assert client.get('/api/export').status_code==401
+    assert client.post('/api/versions/1/relire',json=review()).status_code==401
+
+def test_numeric_control():
+    assert numbers('54,0 % et 25 jours')==numbers('54.00 % et 25 jours')
+    c=check({'passages':[{'text':'25 jours en 2024'}]}, {'texte':'26 jours en 2024'})
+    assert '25' in c['manquants'] and '26' in c['nouveaux']
+
+@pytest.mark.parametrize('updates',[{'erreurs_graves':['constat inversé']},{'chiffres':1},{'confirmation_sources':False}])
+def test_block_publication(client,updates):
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review(**updates)).status_code==422
+    assert not client.get('/api/publication').json()['published']
+
+def test_publish_correct_and_revalidate(client):
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==200
+    original=client.get('/api/publication').json()
+    assert original['published'] and original['mention']=='relue par une personne'
+    content=atelier(client)['versions'][0]['content']
+    content['resultat']='Une correction humaine qui nécessite une nouvelle validation.'
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Reformulation du résultat.'}).json()['version']==2
+    assert client.get('/api/publication').json()==original
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==409
+    assert client.post('/api/versions/2/relire',headers=AUTH,json=review()).status_code==200
+    d=atelier(client)
+    assert len(d['versions'])==2 and len(d['reviews'])==2
+    assert d['versions'][0]['raw']==d['versions'][1]['raw']
+    assert 'pseudonyme' not in json.dumps(client.get('/api/publication').json())
+
+def test_refusal_exports_provider(client):
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review(decision='refuser',erreurs_graves=['chiffre modifié'])).status_code==200
+    assert not client.get('/api/publication').json()['published']
+    assert len(client.get('/api/export',headers=AUTH).json()['reviews'])==1
+    assert 'relectures' in client.get('/api/export?format=csv',headers=AUTH).text
+    assert client.post('/api/generer',headers=AUTH).status_code==503
+    assert client.get('/api/export?format=exe',headers=AUTH).status_code==422
+
+def test_pages_security(client):
+    for route in ['/','/relecture','/f/cantines']:
+        r=client.get(route)
+        assert r.status_code==200 and 'Content-Security-Policy' in r.headers
+        assert 'set-cookie' not in r.headers
+
+
+def test_unexplained_numeric_change_blocks(client):
+    content=atelier(client)['versions'][0]['content']
+    content['chiffres']=content['chiffres'].replace('25', '26')
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre changé pour tester le contrôle.'}).status_code==200
+    assert client.post('/api/versions/2/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
+    assert not client.get('/api/publication').json()['published']

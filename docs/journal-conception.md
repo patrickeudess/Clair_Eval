@@ -1,0 +1,18 @@
+# Journal de conception
+
+- Périmètre : premier parcours documentaire ; pas de RAG ni de signalements.
+- FastAPI, SQLite et HTML/CSS/JS natifs : simplicité, faible volume transféré.
+- Une seule fiche, un rapport public ; faits structurés préparés et inspectables.
+- Trois passages sont regroupés explicitement, sans les présenter comme un extrait continu.
+- PDF d'origine conservé dans l'espace de travail ; corpus JSON contient les passages nécessaires et leur provenance.
+- Brouillon initial préparé avec Codex. Il n'est ni validé ni publié, et ne prétend pas provenir d'un appel API reproductible.
+- API facultative : prompt exact et réponse brute conservés avec le modèle déclaré.
+- Chaque correction crée une version immuable ; la publication pointe vers une version relue.
+- Trois notes de 2 sont exigées par précaution pour ce prototype. Les erreurs graves bloquent côté serveur.
+- La numérotation des paragraphes est séparée du texte ; les années font partie du contrôle automatique : des anomalies nécessitent une justification humaine exportée. Aucun algorithme ne garantit le sens.
+- Token de relecture en variable d'environnement, jamais dans Git, conservé en mémoire JS uniquement.
+- Aucun compte citoyen, cookie ou collecte analytique. Les relecteurs utilisent un pseudonyme.
+- Les logs du serveur sont désactivés pour les accès HTTP ; l'hébergeur peut néanmoins conserver ses propres journaux.
+- SQLite convient à un prototype sur une instance, pas à plusieurs réplicas sans adaptation.
+- Une modification laisse la dernière version validée en ligne ; la nouvelle attend sa propre validation.
+- La génération API en ligne et les engagements de confidentialité du fournisseur doivent être vérifiés avant usage réel.

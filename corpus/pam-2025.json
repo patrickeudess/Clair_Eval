@@ -1,0 +1,97 @@
+{
+  "title": "Cantines scolaires en Côte d’Ivoire : évaluation à mi-parcours",
+  "report_date": "Avril 2025",
+  "period": "Mise en œuvre examinée : septembre 2021 à avril 2024",
+  "url": "https://wfp.tind.io/nanna/record/131024/files/ELR%203635%20v.1-French.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+  "references": "PAM, DE/CICO/2023/012. Résumé exécutif : §12, §21 et §23 (recommandation 1). Pages PDF 9, 11 et 12 ; pages imprimées 10, 12 et 13.",
+  "passages": [
+    {
+      "id": "efficacite-12",
+      "page_pdf": 9,
+      "page_imprimee": 10,
+      "section": "Résumé exécutif — Efficacité, §12",
+      "text": "La phase 2 du programme MGD a largement atteint ses résultats intermédiaires tels que décrits dans le cadre logique du programme, en particulier en réduisant la faim de midi, en améliorant l'inscription et la fréquentation scolaires, et en renforçant les c ompétences en alphabétisation. Cependant, l'efficacité variait selon les régions et les groupes démographiques. De plus, l'efficacité du programme a également été impactée par le non-respect des points cruciaux énoncés dans le document de passation du plan de transition. La couverture gouvernementale attendue de 25 jours par an de repas scolaires dans les écoles visées par la phase 2 du programme McGovern -Dole à partir de la deuxième année de mise en oeuvre n'avait pas été réalisée à mi-parcours."
+    },
+    {
+      "id": "durabilite-21",
+      "page_pdf": 11,
+      "page_imprimee": 12,
+      "section": "Résumé exécutif — Durabilité, §21",
+      "text": "La phase 2 du programme McGovern-Dole (subvention de l’exercice 2020) a mis en évidence plusieurs éléments favorables à la durabilité, notamment une forte mobilisation communautaire, des initiatives continues de renforcement des capacités, ainsi qu’une augmentation progressive de l’engagement financier du gouvernement. Toutefois, des défis majeurs subsistent, en particulier en ce qui concerne le transfert progressif de la responsabilité au gouvernement, la gestion des ressources et la dépendance à l’appui extérieur, qui pourr aient compromettre la viabilité du programme à long terme. L’intégration complète des écoles soutenues par McGovern-Dole dans le budget national n’a pas encore été réalisée, et le soutien législatif attendu pour garantir un financement durable reste en suspens, créant ainsi une incertitude quant à la pérennité financière du programme au-delà de 2026."
+    },
+    {
+      "id": "recommandation-1",
+      "page_pdf": 12,
+      "page_imprimee": 13,
+      "section": "Résumé exécutif — §23, recommandation 1",
+      "text": "Intensifier le plaidoyer afin de promouvoir la réalisation et la mise en œuvre des points essentiels décrits dans le document de passation, en s’appuyant sur les conclusions de cette évaluation à mi-parcours concernant son influence sur l'efficacité et l'efficience du programme. Le PAM peut soutenir le processus de plusieurs manières en : a. sensibilisant les parties prenantes concernées et proposant des solutions adaptées pour réduire les disparités identifiées par le gouvernement ; b. renforçant le plaidoyer en vue de la signature par la Côte d’Ivoire des engagements de la Coalition pour les repas scolaires, puis alignant les actions sur ces engagements une fois formalisés ; c. révisant le plan de transition et définissant de nouveaux calendriers réalistes ; d. réévaluant à la baisse le nombre de jours pris en charge par le gouvernement afin de susciter son adhésion et créer une dynamique initiale."
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "type": "objectif non réalisé",
+      "valeur": 25,
+      "unite": "jours de repas par an",
+      "population": "écoles visées par la phase 2",
+      "acteur": "gouvernement",
+      "periode": "à partir de la deuxième année ; constat à mi-parcours",
+      "source": "efficacite-12"
+    },
+    {
+      "id": "F2",
+      "type": "réserve",
+      "texte": "Variations régionales et démographiques ; engagements de transition non respectés.",
+      "source": "efficacite-12"
+    },
+    {
+      "id": "F3",
+      "type": "réserve",
+      "texte": "Financement au-delà de 2026 incertain ; intégration budgétaire inachevée.",
+      "source": "durabilite-21"
+    },
+    {
+      "id": "F4",
+      "type": "recommandation",
+      "destinataire": "PAM",
+      "texte": "Plaidoyer et révision des engagements et du calendrier de transition.",
+      "source": "recommandation-1"
+    },
+    {
+      "id": "F5",
+      "type": "contexte",
+      "valeur": 2,
+      "unite": "phase du programme",
+      "source": "efficacite-12"
+    },
+    {
+      "id": "F6",
+      "type": "contexte",
+      "valeur": 2020,
+      "unite": "année de la subvention",
+      "source": "durabilite-21"
+    },
+    {
+      "id": "F7",
+      "type": "réserve",
+      "valeur": 2026,
+      "unite": "année au-delà de laquelle le financement est incertain",
+      "source": "durabilite-21"
+    },
+    {
+      "id": "F8",
+      "type": "facteurs favorables",
+      "texte": "Mobilisation communautaire, renforcement des capacités et engagement financier gouvernemental croissant.",
+      "source": "durabilite-21"
+    }
+  ],
+  "brouillon": {
+    "resultat": "Selon les évaluateurs, le programme a largement atteint ses résultats intermédiaires. La faim de midi diminue. L’inscription, la fréquentation scolaire et les compétences en lecture s’améliorent.",
+    "chiffres": "Le gouvernement devait financer 25 jours de repas scolaires par an. Cet engagement concernait les écoles de la phase 2 du programme. Il devait commencer dès la deuxième année de mise en œuvre. À mi-parcours, cet engagement n’était pas réalisé.",
+    "limites": "Les résultats varient selon les régions et les groupes de population. Les engagements de transition non respectés limitent aussi l’efficacité. La phase 2 correspond à la subvention de l’exercice 2020. La mobilisation communautaire, les formations et l’engagement financier croissant du gouvernement favorisent sa pérennité. Mais le transfert au gouvernement reste difficile. La gestion des ressources et la dépendance extérieure fragilisent la suite. L’intégration des écoles soutenues dans le budget national reste inachevée. Le soutien législatif attendu pour un financement durable reste en suspens. Le financement après 2026 reste donc incertain.",
+    "recommandations": "Les évaluateurs recommandent au PAM de renforcer le plaidoyer. Ils proposent de sensibiliser les acteurs et de réduire les disparités. Ils recommandent de promouvoir les engagements de la Coalition pour les repas scolaires. Les actions devront ensuite suivre ces engagements, une fois formalisés. Ils proposent aussi de revoir le calendrier de transition. Enfin, ils recommandent de réduire les jours attendus du gouvernement pour favoriser son adhésion. Ce sont des recommandations, pas des actions confirmées."
+  },
+  "sha256_pdf": "47afe8b933b3fee65a94328473362cce65c6936fc60c7c72e871942e2edbed5e",
+  "langue": "fr",
+  "retrieved_at": "2026-12-01"
+}
