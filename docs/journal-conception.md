@@ -22,3 +22,9 @@
 OPEN_PROTOTYPE=true ouvre l’atelier sans authentification. La grille de fidélité et les
 blocages de publication demeurent actifs. Comptes, rôles et vérification des relecteurs
 sont reportés aux perspectives du mémoire. L’aperçu Cloud reste privé à son propriétaire.
+
+## Atelier fermé par défaut
+
+L’ouverture sans clé devient un choix explicite (`OPEN_PROTOTYPE=true`), réservé aux essais
+locaux. Sans configuration, ou avec une valeur non reconnue, l’atelier exige `REVIEW_TOKEN` ;
+si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet plus de publier.

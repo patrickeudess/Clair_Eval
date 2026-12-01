@@ -23,6 +23,10 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / '.env')
 FIELDS = ('resultat', 'chiffres', 'limites', 'recommandations')
 
+def open_prototype():
+    # Fermé par défaut : seule la valeur explicite « true » ouvre l'atelier.
+    return os.getenv('OPEN_PROTOTYPE', 'false').strip().lower() == 'true'
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -91,7 +95,7 @@ def create_app(db_path=None):
                  json.dumps(content, ensure_ascii=False), 'Proposition initiale, non relue.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
 
     def auth(authorization: str = Header(default='')):
-        if os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true':
+        if open_prototype():
             return
         token = os.getenv('REVIEW_TOKEN', '')
         if not token:
@@ -119,7 +123,7 @@ def create_app(db_path=None):
 
     @app.get('/api/config')
     def config():
-        return {'open_prototype': os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true'}
+        return {'open_prototype': open_prototype()}
 
     @app.get('/health')
     def health():

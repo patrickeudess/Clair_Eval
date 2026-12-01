@@ -92,3 +92,25 @@ def test_every_score_offers_all_marks():
     for field in ['chiffres','constats','recommandations']:
         select=re.search(rf'<select id="score-{field}".*?</select>',page,re.S).group()
         assert re.findall(r'<option value="(\d?)">',select)==['','0','1','2']
+
+
+@pytest.mark.parametrize('value',[None,'','false','oui','1'])
+def test_closed_by_default(tmp_path, monkeypatch, value):
+    if value is None: monkeypatch.delenv('OPEN_PROTOTYPE',raising=False)
+    else: monkeypatch.setenv('OPEN_PROTOTYPE',value)
+    monkeypatch.delenv('REVIEW_TOKEN',raising=False)
+    c=TestClient(create_app(tmp_path/'closed.sqlite'))
+    assert not c.get('/api/config').json()['open_prototype']
+    content={k:'Texte de remplacement non autorisé.' for k in ('resultat','chiffres','limites','recommandations')}
+    def statuses(headers):
+        return {c.get('/api/atelier',headers=headers).status_code,
+                c.get('/api/export',headers=headers).status_code,
+                c.post('/api/generer',headers=headers).status_code,
+                c.post('/api/versions/1/corriger',headers=headers,json={'content':content,'correction':'Modification refusée.'}).status_code,
+                c.post('/api/versions/1/relire',headers=headers,json=review()).status_code}
+    assert statuses({})=={503}
+    assert statuses({'Authorization':'Bearer '})=={503}
+    monkeypatch.setenv('REVIEW_TOKEN','test-only-token')
+    assert statuses({})=={401}
+    assert c.get('/api/atelier',headers=AUTH).status_code==200
+    assert c.get('/').status_code==200 and not c.get('/api/publication').json()['published']
