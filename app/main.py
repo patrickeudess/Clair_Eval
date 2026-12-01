@@ -63,8 +63,8 @@ def create_app(db_path=None):
     app = FastAPI(title='Clair_Eval', docs_url=None, redoc_url=None, openapi_url=None)
     path = Path(db_path or os.getenv('DATABASE_PATH', ROOT / 'data/clair_eval.sqlite'))
     path.parent.mkdir(parents=True, exist_ok=True)
-    source = json.loads((ROOT / 'corpus/pam-2025.json').read_text())
-    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text()
+    source = json.loads((ROOT / 'corpus/pam-2025.json').read_text(encoding='utf-8'))
+    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text(encoding='utf-8')
 
     @contextmanager
     def connection():

@@ -1,8 +1,9 @@
 import json
+import re
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
-from app.main import create_app, check, numbers
+from app.main import ROOT, create_app, check, numbers
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
@@ -78,3 +79,16 @@ def test_open_prototype_keeps_review_gate(tmp_path, monkeypatch):
     assert c.get('/api/export').status_code==200
     assert c.post('/api/versions/1/relire',json=review(chiffres=0)).status_code==422
     assert not c.get('/api/publication').json()['published']
+
+
+def test_accents_preserved(client):
+    version=atelier(client)['versions'][0]
+    assert version['source']['title']=='Cantines scolaires en Côte d’Ivoire : évaluation à mi-parcours'
+    assert 'Tu rédiges une proposition NON VALIDÉE' in version['prompt']
+
+
+def test_every_score_offers_all_marks():
+    page=(ROOT/'app/static/relecture.html').read_text(encoding='utf-8')
+    for field in ['chiffres','constats','recommandations']:
+        select=re.search(rf'<select id="score-{field}".*?</select>',page,re.S).group()
+        assert re.findall(r'<option value="(\d?)">',select)==['','0','1','2']

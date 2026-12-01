@@ -1,25 +1,46 @@
 """Vérification navigateur sur une base temporaire, jamais sur les données utilisateur.
-Requiert playwright et un Chromium installé. Exécuter avec le Python qui fournit playwright.
+Requiert playwright et un navigateur Chromium, Chrome ou Edge (Linux, macOS, Windows).
+Exécuter avec le Python qui fournit playwright ; CHROMIUM_PATH impose un navigateur précis.
 """
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 
 ROOT=Path(__file__).resolve().parent.parent
+
+def server_python():
+    """Python du projet (.venv, Windows ou Unix), sinon celui qui exécute ce script."""
+    for relative in ('.venv/Scripts/python.exe','.venv/bin/python'):
+        if (ROOT/relative).exists(): return str(ROOT/relative)
+    return sys.executable
+
+def launch_browser(p):
+    """CHROMIUM_PATH, sinon Chromium système, sinon celui de Playwright, Chrome ou Edge."""
+    args=['--no-sandbox'] if sys.platform.startswith('linux') else []
+    path=os.getenv('CHROMIUM_PATH')
+    if not path and Path('/usr/bin/chromium').exists(): path='/usr/bin/chromium'
+    if path: return p.chromium.launch(executable_path=path,headless=True,args=args)
+    errors=[]
+    for channel in (None,'chrome','msedge'):
+        try: return p.chromium.launch(channel=channel,headless=True,args=args)
+        except Error as exc: errors.append(f'{channel or "chromium"} : {exc.message}')
+    sys.exit('Aucun navigateur utilisable.\n'+'\n'.join(errors))
+
 with tempfile.TemporaryDirectory() as tmp:
     env=os.environ|{'DATABASE_PATH':tmp+'/qa.sqlite','REVIEW_TOKEN':'qa-ephemeral-token','OPEN_PROTOTYPE':'false'}
-    process=subprocess.Popen([str(ROOT/'.venv/bin/python'),'-m','uvicorn','app.main:app','--port','3001','--no-access-log'],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    process=subprocess.Popen([server_python(),'-m','uvicorn','app.main:app','--port','3001','--no-access-log'],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for _ in range(50):
             try:
                 urllib.request.urlopen('http://127.0.0.1:3001/health');break
             except OSError: time.sleep(.1)
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+            browser=launch_browser(p)
             page=browser.new_page(viewport={'width':1365,'height':900})
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
@@ -31,6 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#atelier').wait_for(state='visible')
             page.locator('#pseudo').fill('Test automatisé')
             for field in ['chiffres','constats','recommandations']:
+                page.locator('#score-'+field).select_option('0')
                 page.locator('#score-'+field).select_option('2')
             page.locator('#confirmed').check()
             page.locator('[value="constat inversé"]').check()
