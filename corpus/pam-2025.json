@@ -27,6 +27,12 @@
       "text": "Intensifier le plaidoyer afin de promouvoir la réalisation et la mise en œuvre des points essentiels décrits dans le document de passation, en s’appuyant sur les conclusions de cette évaluation à mi-parcours concernant son influence sur l'efficacité et l'efficience du programme. Le PAM peut soutenir le processus de plusieurs manières en : a. sensibilisant les parties prenantes concernées et proposant des solutions adaptées pour réduire les disparités identifiées par le gouvernement ; b. renforçant le plaidoyer en vue de la signature par la Côte d’Ivoire des engagements de la Coalition pour les repas scolaires, puis alignant les actions sur ces engagements une fois formalisés ; c. révisant le plan de transition et définissant de nouveaux calendriers réalistes ; d. réévaluant à la baisse le nombre de jours pris en charge par le gouvernement afin de susciter son adhésion et créer une dynamique initiale."
     }
   ],
+  "passages_par_champ": {
+    "resultat": ["efficacite-12"],
+    "chiffres": ["efficacite-12"],
+    "limites": ["efficacite-12", "durabilite-21"],
+    "recommandations": ["recommandation-1"]
+  },
   "facts": [
     {
       "id": "F1",
@@ -36,6 +42,7 @@
       "population": "écoles visées par la phase 2",
       "acteur": "gouvernement",
       "periode": "à partir de la deuxième année ; constat à mi-parcours",
+      "champs": ["chiffres"],
       "source": "efficacite-12"
     },
     {
@@ -62,6 +69,7 @@
       "type": "contexte",
       "valeur": 2,
       "unite": "phase du programme",
+      "champs": ["resultat", "chiffres", "limites"],
       "source": "efficacite-12"
     },
     {
@@ -69,6 +77,7 @@
       "type": "contexte",
       "valeur": 2020,
       "unite": "année de la subvention",
+      "champs": ["chiffres", "limites"],
       "source": "durabilite-21"
     },
     {
@@ -76,6 +85,7 @@
       "type": "réserve",
       "valeur": 2026,
       "unite": "année au-delà de laquelle le financement est incertain",
+      "champs": ["limites"],
       "source": "durabilite-21"
     },
     {
@@ -83,13 +93,21 @@
       "type": "facteurs favorables",
       "texte": "Mobilisation communautaire, renforcement des capacités et engagement financier gouvernemental croissant.",
       "source": "durabilite-21"
+    },
+    {
+      "id": "F9",
+      "type": "contexte",
+      "valeur": "2e",
+      "unite": "année de mise en œuvre à partir de laquelle l’objectif s’appliquait",
+      "champs": ["chiffres"],
+      "source": "efficacite-12"
     }
   ],
   "brouillon": {
-    "resultat": "Selon les évaluateurs, le programme a largement atteint ses résultats intermédiaires. La faim de midi diminue. L’inscription, la fréquentation scolaire et les compétences en lecture s’améliorent.",
-    "chiffres": "Le gouvernement devait financer 25 jours de repas scolaires par an. Cet engagement concernait les écoles de la phase 2 du programme. Il devait commencer dès la deuxième année de mise en œuvre. À mi-parcours, cet engagement n’était pas réalisé.",
-    "limites": "Les résultats varient selon les régions et les groupes de population. Les engagements de transition non respectés limitent aussi l’efficacité. La phase 2 correspond à la subvention de l’exercice 2020. La mobilisation communautaire, les formations et l’engagement financier croissant du gouvernement favorisent sa pérennité. Mais le transfert au gouvernement reste difficile. La gestion des ressources et la dépendance extérieure fragilisent la suite. L’intégration des écoles soutenues dans le budget national reste inachevée. Le soutien législatif attendu pour un financement durable reste en suspens. Le financement après 2026 reste donc incertain.",
-    "recommandations": "Les évaluateurs recommandent au PAM de renforcer le plaidoyer. Ils proposent de sensibiliser les acteurs et de réduire les disparités. Ils recommandent de promouvoir les engagements de la Coalition pour les repas scolaires. Les actions devront ensuite suivre ces engagements, une fois formalisés. Ils proposent aussi de revoir le calendrier de transition. Enfin, ils recommandent de réduire les jours attendus du gouvernement pour favoriser son adhésion. Ce sont des recommandations, pas des actions confirmées."
+    "resultat": "Selon les évaluateurs, le programme a atteint une grande partie de ses résultats d’étape. La faim à midi a baissé. L’inscription et la présence à l’école s’améliorent. La lecture et l’écriture progressent.",
+    "chiffres": "Le gouvernement devait prendre en charge 25 jours de repas à l’école par an. Cela concernait les écoles de la phase 2 du programme. Cela devait commencer à partir de la deuxième année de mise en œuvre. À mi-parcours, ce n’était pas fait.",
+    "limites": "Les résultats changent selon les régions et les groupes. Des engagements prévus pour le passage au gouvernement n’ont pas été respectés. Cela pèse aussi sur l’efficacité. La phase 2 correspond à l’aide financière de l’année budgétaire 2020. Les communautés se mobilisent et les formations continuent. Le gouvernement s’engage peu à peu à financer plus. Cela aide le programme à durer. Mais le passage au gouvernement reste difficile. La gestion des moyens et le besoin d’aide extérieure posent aussi problème. Ces difficultés pourraient empêcher le programme de durer. L’entrée complète des écoles aidées dans le budget du pays n’est pas encore faite. L’appui de la loi, attendu pour garantir l’argent, n’est pas encore là. L’argent après 2026 n’est donc pas sûr.",
+    "recommandations": "Les évaluateurs conseillent au Programme alimentaire mondial (PAM) d’insister sur les engagements du passage au gouvernement. Le PAM peut informer les personnes concernées et proposer des solutions pour réduire les écarts. Il peut pousser le pays à signer les engagements de la Coalition pour les repas scolaires. Après la signature, les actions devront suivre ces engagements. Il peut revoir le calendrier, avec des dates réalistes. Il peut aussi réduire les jours demandés au gouvernement, pour obtenir son accord. Ce sont des conseils, pas des actions confirmées."
   },
   "sha256_pdf": "47afe8b933b3fee65a94328473362cce65c6936fc60c7c72e871942e2edbed5e",
   "langue": "fr",

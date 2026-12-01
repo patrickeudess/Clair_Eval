@@ -16,18 +16,22 @@ cp .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Le prototype démarre sans clé (`OPEN_PROTOTYPE=true`). Pour réactiver la protection,
-mettre `OPEN_PROTOTYPE=false` et placer la valeur générée dans `REVIEW_TOKEN` dans `.env`.
+L'atelier est fermé par défaut : placer la valeur générée dans `REVIEW_TOKEN` dans `.env`.
+Sans cette valeur, l'atelier reste inaccessible et la vue citoyenne fonctionne.
+Pour des essais locaux sans clé, mettre `OPEN_PROTOTYPE=true` ; ne jamais le faire en ligne.
 
 ```sh
 uvicorn app.main:app --host 0.0.0.0 --port 3000 --no-access-log
 ```
 
-Ouvrir `http://localhost:3000`, puis `/relecture`. En mode expérimental, aucun accès par clé n’est demandé.
-Lire les trois passages ; corriger si nécessaire ; enregistrer une nouvelle version ;
-remplir les trois notes, le pseudonyme et les réserves ; justifier les anomalies ;
-confirmer la comparaison aux sources ; publier. La vue citoyenne montre alors la fiche.
-En mode ouvert, les visiteurs de cette instance peuvent consulter et modifier les brouillons,
+Ouvrir `http://localhost:3000`, puis `/relecture` et saisir la clé de relecture.
+L'atelier pose une question par écran : la fiche dit-elle la même chose que le rapport ?
+Corriger si nécessaire, expliquer les chiffres signalés, donner un surnom, confirmer, puis
+publier ou refuser. La note des constats est la plus basse entre résultat et points d'attention.
+La vue citoyenne montre alors la fiche en quatre questions, avec les passages du rapport
+(`passages_par_champ` dans le corpus) et un bouton « Écouter » si l'appareil a une voix française.
+La voix vient du navigateur ; certaines voix envoient le texte public de la fiche à leur fournisseur.
+En mode ouvert (`OPEN_PROTOTYPE=true`), les visiteurs de cette instance peuvent consulter et modifier les brouillons,
 exporter le journal et publier après la grille de relecture. Les pseudonymes ne sont pas vérifiés.
 Les comptes et rôles restent une perspective ; ne pas présenter les validations comme officielles.
 
@@ -50,6 +54,14 @@ Le prompt versionné est dans `prompts/`. La réponse brute est sauvegardée san
 ni la rétention zéro : vérifier le contrat du fournisseur et ses paramètres de confidentialité.
 Seuls les passages publics sont envoyés, pas le pseudonyme ni les corrections.
 Aucune clé API n'est nécessaire pour tester l'édition, la relecture et la publication.
+
+## Contrôle des nombres
+
+Le contrôle compare quantités, rangs (« deuxième » = 2e) et pourcentages, en chiffres ou en
+lettres. Il signale les nombres absents, nouveaux, ou placés dans un champ inattendu. Les champs
+autorisés sont déclarés par `champs` dans les faits du corpus : les vérifier à chaque nouveau rapport.
+Toute anomalie exige une justification. Limites : « un » et « une » isolés, fractions en lettres
+(moitié, tiers, quart) et « neuf » au sens de nouveau ; le sens n'est jamais vérifié.
 
 ## Tests
 

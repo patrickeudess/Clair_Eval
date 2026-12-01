@@ -22,3 +22,29 @@
 OPEN_PROTOTYPE=true ouvre l’atelier sans authentification. La grille de fidélité et les
 blocages de publication demeurent actifs. Comptes, rôles et vérification des relecteurs
 sont reportés aux perspectives du mémoire. L’aperçu Cloud reste privé à son propriétaire.
+
+## Atelier fermé par défaut
+
+L’ouverture sans clé devient un choix explicite (`OPEN_PROTOTYPE=true`), réservé aux essais
+locaux. Sans configuration, ou avec une valeur non reconnue, l’atelier exige `REVIEW_TOKEN` ;
+si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet plus de publier.
+
+## Contrôle des nombres renforcé (version 2)
+
+- Les nombres en lettres sont lus ; rangs et pourcentages restent distincts des quantités,
+  pour que « deuxième année » ne soit pas masqué par « phase 2 ».
+- Chaque fait chiffré déclare les champs où il est attendu. Un nombre ailleurs est une anomalie.
+- Ces emplacements sont un choix éditorial à valider par les relecteurs.
+- Les versions contrôlées avec l’ancienne méthode sont recontrôlées à la lecture ; leur résultat
+  initial reste enregistré et exporté.
+
+## Interface simplifiée
+
+- Une seule idée par écran, phrases courtes, gros boutons, dessin et mot ensemble.
+- Lecture à voix haute par le navigateur, sans service ajouté. Elle dépend de l’appareil.
+- Les textes longs s’ouvrent par « Lire la suite » ; aucun mot de la fiche n’est retiré.
+- L’atelier garde les trois notes, les erreurs graves et les blocages côté serveur ; seule leur
+  présentation change. Une réponse est annulée si le texte comparé est modifié.
+- Les outils avancés (exports, faits, versions) sont regroupés dans « Plus d’options ».
+- Les passages liés à chaque champ sont un choix éditorial à valider par les relecteurs.
+- Cette simplicité reste à vérifier avec des personnes peu à l’aise avec l’écrit.

@@ -1,4 +1,75 @@
-const container=document.querySelector('#publication');
-const labels={resultat:'Résultats de l’évaluation',chiffres:'Les chiffres et leur contexte',limites:'Limites et réserves',recommandations:'Ce que les évaluateurs recommandent'};
-function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
-(async()=>{try{const r=await fetch('/api/publication');if(!r.ok)throw Error();const data=await r.json();container.replaceChildren();if(!data.published){const card=node('div','','card empty');card.append(node('h3','La première fiche est en préparation'),node('p','Cantines scolaires en Côte d’Ivoire','muted'),node('p','Elle sera disponible après une relecture humaine. Aucun brouillon n’est publié ici.','subtle'));container.append(card);return;}const card=node('article','','card');card.append(node('span',data.mention,'tag'),node('h2',data.source.title),node('p',data.source.period,'muted'));for(const [key,label] of Object.entries(labels))card.append(node('h3',label),node('p',data.content[key],'result-section'));const link=node('a','Consulter le rapport source');link.href=data.source.url;link.target='_blank';link.rel='noopener';card.append(link,node('p',data.source.references,'subtle'));const share=node('a','Partager sur WhatsApp','button secondary');share.href='https://wa.me/?text='+encodeURIComponent('Clair_Eval — '+data.source.title+' : '+location.origin+'/f/cantines');share.target='_blank';share.rel='noopener';card.append(node('p','Version '+data.version,'count'),share);container.append(card);}catch{container.textContent='Les fiches ne sont pas accessibles pour le moment. Rechargez la page pour réessayer.';}})();
+const zone = document.querySelector('#publication'), titre = document.querySelector('#titre'), intro = document.querySelector('#intro');
+
+function afficher(data) {
+  // « Sujet : précision » devient un titre court et une ligne dessous.
+  const [sujet, ...precision] = data.source.title.split(/\s:\s/);
+  titre.textContent = sujet;
+  if (precision.length) {
+    const p = precision.join(' : ');
+    intro.before(el('p', p.charAt(0).toUpperCase() + p.slice(1), 'sujet'));
+  }
+  intro.textContent = 'Touchez une question. Lisez ou écoutez la réponse.';
+  const cles = Object.keys(CHAMPS), choix = el('nav', '', 'choix'), carte = el('section', '', 'feuille');
+  choix.setAttribute('aria-label', 'Les quatre questions');
+  carte.setAttribute('aria-labelledby', 'question');
+  const boutons = cles.map((cle, i) => {
+    const b = bouton('', () => montrer(i, true));
+    b.append(dessin(cle), el('span', CHAMPS[cle].court));
+    choix.append(b);
+    return b;
+  });
+
+  function montrer(i, deplacer) {
+    Voix.stop();
+    const cle = cles[i];
+    boutons.forEach((b, j) => j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    const h = el('h2', CHAMPS[cle].question);
+    h.id = 'question';
+    h.tabIndex = -1;
+    const tete = el('div', '', 'tete');
+    tete.append(h, Voix.bouton(() => [CHAMPS[cle].question, data.content[cle]]));
+    const preuve = el('details');
+    preuve.append(el('summary', 'D’où vient cette information ?'));
+    for (const p of passagesDuChamp(data.source, cle)) preuve.append(passage(p, data.source.url));
+    const bas = el('div', '', 'actions');
+    if (i) bas.append(bouton('Retour', () => montrer(i - 1, true), 'secondaire retour'));
+    if (i < cles.length - 1) bas.append(bouton('Suivant', () => montrer(i + 1, true)));
+    else {
+      const partage = el('a', 'Partager sur WhatsApp', 'bouton');
+      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval — ' + data.source.title + ' : ' + location.origin + '/f/cantines');
+      partage.target = '_blank';
+      partage.rel = 'noopener';
+      bas.append(partage);
+    }
+    carte.replaceChildren(tete, texteAere(data.content[cle]), preuve, bas);
+    if (deplacer) { h.focus({ preventScroll: true }); choix.scrollIntoView({ block: 'start' }); }
+  }
+
+  const notes = el('div', '', 'notes');
+  notes.append(el('p', 'Fiche ' + data.mention + '. Version ' + data.version + '.'),
+    el('p', 'Cette fiche n’est pas un document officiel.'));
+  const details = el('details');
+  details.append(el('summary', 'À propos du rapport'), el('p', data.source.period), el('p', data.source.references));
+  notes.append(details);
+  zone.replaceChildren(choix, carte, notes);
+  montrer(0, false);
+}
+
+(async () => {
+  try {
+    const r = await fetch('/api/publication');
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    if (data.published) { afficher(data); return; }
+    const vide = el('section', '', 'feuille');
+    vide.append(el('h2', 'La première fiche arrive bientôt'),
+      el('p', 'Elle parlera des cantines scolaires en Côte d’Ivoire.'),
+      el('p', 'Une personne la vérifie avant de la publier.'));
+    zone.replaceChildren(vide);
+  } catch {
+    const erreur = el('section', '', 'feuille');
+    erreur.append(el('h2', 'La fiche ne s’ouvre pas'), el('p', 'Vérifiez votre connexion, puis réessayez.'),
+      bouton('Réessayer', () => location.reload()));
+    zone.replaceChildren(erreur);
+  }
+})();

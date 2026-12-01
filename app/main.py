@@ -6,7 +6,6 @@ import hmac
 import io
 import json
 import os
-import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,23 +18,38 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 
+from app.nombres import numbers
+
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / '.env')
 FIELDS = ('resultat', 'chiffres', 'limites', 'recommandations')
+CHECK_VERSION = 2
+
+def open_prototype():
+    # Fermé par défaut : seule la valeur explicite « true » ouvre l'atelier.
+    return os.getenv('OPEN_PROTOTYPE', 'false').strip().lower() == 'true'
 
 def now():
     return datetime.now(timezone.utc).isoformat()
 
-def numbers(text):
-    # Conserver les décimales ; normaliser virgules et zéros finaux.
-    from decimal import Decimal
-    return sorted({format(Decimal(n.replace(',', '.')).normalize(), 'f') for n in re.findall(r'(?<!\w)\d+(?:[.,]\d+)?(?!\w)', text)})
-
 def check(source, content):
-    expected = set(numbers(' '.join(p['text'] for p in source['passages'])))
-    actual = set(numbers(' '.join(content.values())))
-    return {'manquants': sorted(expected - actual), 'nouveaux': sorted(actual - expected),
+    expected = {n for p in source['passages'] for n in numbers(p['text'])}
+    by_field = {field: numbers(text) for field, text in content.items()}
+    actual = {n for found in by_field.values() for n in found}
+    # Champs où chaque nombre du corpus a un sens, déclarés dans les faits structurés.
+    places = {}
+    for fact in source.get('facts', []):
+        if 'valeur' in fact and 'champs' in fact:
+            places.setdefault(str(fact['valeur']), set()).update(fact['champs'])
+    moved = [{'nombre': n, 'champ': field, 'attendus': sorted(places[n])}
+             for field, found in by_field.items() for n in found
+             if n in places and field not in places[n]]
+    return {'version': CHECK_VERSION, 'manquants': sorted(expected - actual), 'nouveaux': sorted(actual - expected),
+            'deplaces': moved,
             'avertissement': 'Ce contrôle ne vérifie ni le sens, ni les acteurs, ni la causalité. Une relecture reste obligatoire.'}
+
+def has_anomaly(checks):
+    return any(checks[k] for k in ('manquants', 'nouveaux', 'deplaces'))
 
 class Content(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -63,8 +77,8 @@ def create_app(db_path=None):
     app = FastAPI(title='Clair_Eval', docs_url=None, redoc_url=None, openapi_url=None)
     path = Path(db_path or os.getenv('DATABASE_PATH', ROOT / 'data/clair_eval.sqlite'))
     path.parent.mkdir(parents=True, exist_ok=True)
-    source = json.loads((ROOT / 'corpus/pam-2025.json').read_text())
-    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text()
+    source = json.loads((ROOT / 'corpus/pam-2025.json').read_text(encoding='utf-8'))
+    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text(encoding='utf-8')
 
     @contextmanager
     def connection():
@@ -91,13 +105,17 @@ def create_app(db_path=None):
                  json.dumps(content, ensure_ascii=False), 'Proposition initiale, non relue.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
 
     def auth(authorization: str = Header(default='')):
-        if os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true':
+        if open_prototype():
             return
         token = os.getenv('REVIEW_TOKEN', '')
         if not token:
             raise HTTPException(503, 'Configurer REVIEW_TOKEN pour activer la relecture.')
         if not hmac.compare_digest(authorization, 'Bearer ' + token):
             raise HTTPException(401, 'Clé de relecture incorrecte.')
+
+    def control_source(saved):
+        # Mêmes passages : utiliser les emplacements attendus du corpus actuel.
+        return source if saved['passages'] == source['passages'] else saved
 
     def get_version(con, vid):
         row = con.execute('SELECT * FROM versions WHERE id=?', (vid,)).fetchone()
@@ -106,6 +124,9 @@ def create_app(db_path=None):
         d = dict(row)
         for k in ('content', 'source', 'checks'):
             d[k] = json.loads(d[k])
+        if d['checks'].get('version') != CHECK_VERSION:
+            # Ancien contrôle : recalculer sans modifier la ligne enregistrée.
+            d['checks'] = check(control_source(d['source']), d['content']) | {'controle_initial': d['checks']}
         return d
 
     @app.middleware('http')
@@ -119,7 +140,7 @@ def create_app(db_path=None):
 
     @app.get('/api/config')
     def config():
-        return {'open_prototype': os.getenv('OPEN_PROTOTYPE', 'true').lower() == 'true'}
+        return {'open_prototype': open_prototype()}
 
     @app.get('/health')
     def health():
@@ -168,8 +189,11 @@ def create_app(db_path=None):
             if not row:
                 return {'published': False}
             v = get_version(con, row[0])
+            reference = control_source(v['source'])
             return {'published': True, 'version': v['id'], 'content': v['content'],
-                    'source': {k: v['source'][k] for k in ('title', 'url', 'period', 'references')},
+                    'source': {k: reference[k] for k in ('title', 'url', 'period', 'references')} | {
+                        'passages': [{k: p[k] for k in ('id', 'page_pdf', 'section', 'text')} for p in reference['passages']],
+                        'passages_par_champ': reference.get('passages_par_champ')},
                     'mention': 'relue par une personne'}
 
     @app.get('/api/atelier', dependencies=[Depends(auth)])
@@ -179,7 +203,8 @@ def create_app(db_path=None):
             pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
             return {'versions': [get_version(con, i) for i in ids],
                     'reviews': [dict(r) | {'payload': json.loads(r['payload'])} for r in con.execute('SELECT * FROM reviews ORDER BY id DESC')],
-                    'published_version': pub[0] if pub else None}
+                    'published_version': pub[0] if pub else None,
+                    'passages_par_champ': source.get('passages_par_champ')}
 
     @app.post('/api/versions/{vid}/corriger', dependencies=[Depends(auth)])
     def edit(vid: int, body: Edit):
@@ -190,9 +215,10 @@ def create_app(db_path=None):
             if vid != latest:
                 raise HTTPException(409, 'Une version plus récente existe. Rechargez l’atelier.')
             content = body.content.model_dump()
+            reference = control_source(old['source'])
             cur = con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)',
                 (now(), old['model'], old['prompt'], old['raw'], json.dumps(content, ensure_ascii=False), body.correction,
-                 json.dumps(old['source'], ensure_ascii=False), json.dumps(check(old['source'], content))))
+                 json.dumps(reference, ensure_ascii=False), json.dumps(check(reference, content))))
             return {'version': cur.lastrowid}
 
     @app.post('/api/versions/{vid}/relire', dependencies=[Depends(auth)])
@@ -205,7 +231,7 @@ def create_app(db_path=None):
             if body.decision == 'publier':
                 if body.erreurs_graves or min(body.chiffres, body.constats, body.recommandations) < 2 or not body.confirmation_sources:
                     raise HTTPException(422, 'Publication bloquée : sources confirmées, trois notes de 2 et aucune erreur grave requises.')
-                if (v['checks']['nouveaux'] or v['checks']['manquants']) and len(body.justification_nombres.strip()) < 20:
+                if has_anomaly(v['checks']) and len(body.justification_nombres.strip()) < 20:
                     raise HTTPException(422, 'Justifiez précisément chaque anomalie numérique (20 caractères minimum).')
                 con.execute('INSERT INTO publication VALUES(1,?) ON CONFLICT(id) DO UPDATE SET version_id=excluded.version_id', (vid,))
             con.execute('INSERT INTO reviews VALUES(NULL,?,?,?)', (vid, now(), body.model_dump_json()))
