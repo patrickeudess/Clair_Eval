@@ -54,13 +54,26 @@ function afficher(data) {
     }
   }
 
+  const complements = el('div', '', 'complements');
+  for (const [cle, partie] of Object.entries(COMPLEMENTS)) {
+    if (!data.content[cle]) continue;
+    const d = el('details', '', 'bloc-replie');
+    const preuve = el('details');
+    preuve.append(el('summary', 'D’où vient cette information ?'));
+    for (const p of passagesDuChamp(data.source, cle)) preuve.append(passage(p, data.source.url));
+    d.append(el('summary', partie.question), texteAere(data.content[cle]), preuve);
+    complements.append(d);
+  }
   const notes = el('div', '', 'notes');
   notes.append(el('p', 'Fiche ' + data.mention + '. Version ' + data.version + '.'),
     el('p', 'Cette fiche n’est pas un document officiel.'));
   const details = el('details');
-  details.append(el('summary', 'À propos du rapport'), el('p', data.source.period), el('p', data.source.references));
+  details.append(el('summary', 'À propos du rapport'));
+  if (data.source.emetteur) details.append(el('p', fr('Émetteur : ' + data.source.emetteur)));
+  if (data.source.report_date) details.append(el('p', fr('Date du rapport : ' + data.source.report_date)));
+  details.append(el('p', data.source.period), el('p', fr('Référence : ' + data.source.references)), lien('Ouvrir le rapport original', data.source.url, '', true));
   notes.append(details);
-  zone.replaceChildren(choix, carte, notes);
+  zone.replaceChildren(choix, carte, complements, notes);
   montrer(0, false);
 }
 

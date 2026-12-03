@@ -1,6 +1,6 @@
 // Atelier guidé : une question par écran. Les règles de publication restent côté serveur.
 let token = '', donnees = null, current = null, etape = 'debut', enCorrection = false, openPrototype = false;
-const $ = s => document.querySelector(s), champs = Object.keys(CHAMPS);
+const $ = s => document.querySelector(s), champs = ORDRE;
 // Une réponse ne vaut que pour le texte exact qui a été comparé.
 let reponses = {}, saisie = {};
 const NOTES = [
@@ -42,7 +42,7 @@ async function api(path, method = 'GET', body) {
 }
 const reponse = c => reponses[c]?.texte === current.content[c] ? reponses[c] : null;
 const anomalies = () => {
-  const c = current.checks, nom = f => '« ' + CHAMPS[f].court + ' »';
+  const c = current.checks, nom = f => '« ' + PARTIES[f].court + ' »';
   return [...c.nouveaux.map(n => 'Le nombre ' + n + ' est dans la fiche, mais pas dans le rapport.'),
     ...c.manquants.map(n => 'Le nombre ' + n + ' est dans le rapport, mais pas dans la fiche.'),
     ...c.deplaces.map(d => 'Le nombre ' + d.nombre + ' est dans ' + nom(d.champ) + '. On l’attend dans ' + d.attendus.map(nom).join(' ou ') + '.')];
@@ -102,7 +102,15 @@ function debut() {
   const retour = [el('h1', publiee ? 'Cette fiche est publiée' : 'Vérifiez une fiche'),
     el('p', current.source.title, 'sujet')];
   if (refusee) retour.push(el('p', 'Cette version a déjà été refusée. Vous pouvez la corriger.'));
-  retour.push(liste, el('p', 'Il y a 4 questions, puis votre décision.'));
+  retour.push(liste, el('p', 'Il y a ' + champs.length + ' questions, puis votre décision.'));
+  const trace = tracabilite(current);
+  if (trace?.ambiguites?.length) {
+    const points = el('ul', '', 'constats');
+    for (const a of trace.ambiguites) points.append(el('li', a));
+    retour.push(el('h2', 'L’IA signale des points à vérifier'), points);
+  }
+  const manquantes = champs.filter(c => !(current.content[c] || '').trim());
+  if (manquantes.length) retour.push(el('p', 'Cette version date d’avant la fiche en six parties. À compléter : ' + manquantes.map(c => PARTIES[c].court.toLowerCase()).join(', ') + '.'));
   const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
   if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/cantines'; actions.append(a); }
   if (!donnees.published_version) return [...retour, actions];
@@ -118,13 +126,14 @@ function question(c) {
   const fiche = el('section', '', 'bloc'), rapport = el('section', '', 'bloc rapport');
   const source = passagesDuChamp(current.source, c), autres = current.source.passages.filter(p => !source.includes(p));
   const tete1 = el('div', '', 'tete'), tete2 = el('div', '', 'tete');
-  tete1.append(el('h2', 'La fiche : ' + CHAMPS[c].court.toLowerCase()), Voix.bouton(() => [current.content[c]]));
+  tete1.append(el('h2', 'La fiche : ' + PARTIES[c].court.toLowerCase()), Voix.bouton(() => [current.content[c] || '']));
   tete2.append(el('h2', 'Le rapport'), Voix.bouton(() => source.map(p => p.text)));
   fiche.append(tete1);
   if (enCorrection) fiche.append(correction(c));
   else {
     const t = el('div', '', 'texte');
-    for (const p of phrases(current.content[c])) t.append(el('p', p));
+    if (!(current.content[c] || '').trim()) t.append(el('p', 'Cette partie manque. Touchez « Corriger ce texte » pour l’écrire.'));
+    else for (const p of phrases(current.content[c])) t.append(el('p', p));
     fiche.append(t, bouton('Corriger ce texte', () => { Voix.stop(); enCorrection = true; afficher(false); $('#nouveau-texte').focus(); }, 'discret'));
   }
   rapport.append(tete2, ...source.map(p => passage(p, current.source.url)));
@@ -184,7 +193,7 @@ function champTexte(id, texte, valeur, balise = 'textarea') {
   return [label, zone];
 }
 function correction(c) {
-  const form = el('form', '', 'correction'), initial = current.content[c];
+  const form = el('form', '', 'correction'), initial = current.content[c] || '';
   const [l1, texte] = champTexte('nouveau-texte', 'Écrivez le bon texte', initial);
   const [l2, pourquoi] = champTexte('pourquoi', 'Pourquoi ce changement ?', '', 'input');
   texte.rows = 9;
@@ -221,7 +230,7 @@ function nombres() {
 function decision() {
   const manque = champs.find(c => !reponse(c));
   if (manque) {
-    const p = el('p', 'Il manque une réponse : ' + CHAMPS[manque].court.toLowerCase() + '.');
+    const p = el('p', 'Il manque une réponse : ' + PARTIES[manque].court.toLowerCase() + '.');
     return [el('h1', 'Presque fini'), p, bas(bouton('Répondre', () => aller(manque)))];
   }
   const problemes = champs.filter(c => reponse(c).note < 2);
@@ -230,8 +239,8 @@ function decision() {
   const resume = el('ul', '', 'resume');
   for (const c of champs) {
     const li = el('li'), [, texte, cls] = NOTES.find(n => n[0] === reponse(c).note);
-    li.append(el('span', CHAMPS[c].court), el('strong', texte, cls), bouton('Revoir', () => aller(c), 'discret'));
-    li.lastChild.setAttribute('aria-label', 'Revoir : ' + CHAMPS[c].court);
+    li.append(el('span', PARTIES[c].court), el('strong', texte, cls), bouton('Revoir', () => aller(c), 'discret'));
+    li.lastChild.setAttribute('aria-label', 'Revoir : ' + PARTIES[c].court);
     resume.append(li);
   }
   const contenu = [el('h1', possible ? 'Publier cette fiche ?' : 'La fiche n’est pas prête'), resume];
@@ -240,7 +249,7 @@ function decision() {
     p.append(bouton('Expliquer le chiffre', () => aller('nombres'), 'discret'));
     contenu.push(p);
   }
-  if (problemes.length) contenu.push(el('p', 'Pour publier, les 4 réponses doivent être « Oui ». Corrigez le texte, ou refusez la fiche.'));
+  if (problemes.length) contenu.push(el('p', 'Pour publier, les ' + champs.length + ' réponses doivent être « Oui ». Corrigez le texte, ou refusez la fiche.'));
   const [label, pseudo] = champTexte('pseudo', 'Votre surnom', saisie.pseudo, 'input');
   pseudo.maxLength = 60;
   pseudo.autocomplete = 'off';
@@ -271,8 +280,8 @@ async function envoyer(choix) {
     await api('/api/versions/' + current.id + '/relire', 'POST', {
       pseudonyme: saisie.pseudo.trim(),
       chiffres: reponse('chiffres').note,
-      // Les constats regroupent résultat et points d'attention : la note la plus basse compte.
-      constats: Math.min(reponse('resultat').note, reponse('limites').note),
+      // Les constats regroupent résultat, programme, points d'attention et responsables : la note la plus basse compte.
+      constats: Math.min(...['resultat', 'contexte', 'limites', 'contact'].map(c => reponse(c).note)),
       recommandations: reponse('recommandations').note,
       erreurs_graves: [...new Set(champs.flatMap(c => reponse(c).erreurs))],
       justification_nombres: saisie.justification,
@@ -323,19 +332,40 @@ function fin() {
     el('p', publiee ? 'Tout le monde peut la lire. Merci !' : 'Rien de nouveau n’est publié. Merci pour votre vérification.'), actions];
 }
 
+// Le tableau de traçabilité vient de la réponse brute du prompt v2 ; les autres versions n'en ont pas.
+function tracabilite(v) {
+  try { const r = JSON.parse(v.raw); return Array.isArray(r.tracabilite) ? r : null; } catch { return null; }
+}
+function tableauTrace(lignes) {
+  const table = el('table', '', 'trace'), tete = el('tr');
+  for (const t of ['Élément essentiel', 'Passage source et repère', 'Reformulation proposée', 'Point à vérifier']) tete.append(el('th', t));
+  const thead = el('thead'), tbody = el('tbody');
+  thead.append(tete);
+  for (const l of lignes) {
+    const tr = el('tr');
+    for (const k of ['element', 'passage', 'reformulation', 'a_verifier']) tr.append(el('td', l[k] || '—'));
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  const cadre = el('div', '', 'trace-cadre');
+  cadre.append(table);
+  return [el('p', 'Préparé par l’IA : à vérifier comme le reste.'), cadre];
+}
 function outils() {
   const date = v => new Date(v.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
   $('#version').textContent = 'Version ' + current.id + ', enregistrée le ' + date(current) + '.';
   $('#facts').replaceChildren(...current.source.facts.map(f => {
     const d = el('div', '', 'fait');
     d.append(el('h3', f.id + ' : ' + f.type));
-    for (const [k, v] of Object.entries(f)) if (!['id', 'type'].includes(k)) d.append(el('p', k + ' : ' + (k === 'champs' ? v.map(c => CHAMPS[c].court).join(', ') : v)));
+    for (const [k, v] of Object.entries(f)) if (!['id', 'type'].includes(k)) d.append(el('p', k + ' : ' + (k === 'champs' ? v.map(c => PARTIES[c].court).join(', ') : v)));
     return d;
   }));
+  const trace = tracabilite(current);
+  $('#trace').replaceChildren(...(trace ? tableauTrace(trace.tracabilite) : [el('p', 'Pas de tableau pour cette version : elle n’a pas été préparée avec le prompt v2.')]));
   $('#history').replaceChildren(...donnees.versions.map(v => {
     const d = el('details');
     d.append(el('summary', 'Version ' + v.id + ', ' + date(v)), el('p', v.correction));
-    for (const c of champs) d.append(el('h3', CHAMPS[c].court), el('p', v.content[c]));
+    for (const c of champs) if (v.content[c]) d.append(el('h3', PARTIES[c].court), el('p', v.content[c]));
     const relectures = donnees.reviews.filter(r => r.version_id === v.id);
     d.append(el('h3', 'Décisions'));
     if (!relectures.length) d.append(el('p', 'Aucune décision pour cette version.'));

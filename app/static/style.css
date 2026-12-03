@@ -276,3 +276,14 @@ fieldset input, .confirme input { width: 26px; height: 26px; flex: none; margin:
 /* Retirer une fiche publiée : séparé des actions de relecture, pour ne pas le toucher par erreur. */
 .retirer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ligne, #d5e0da); }
 .retirer p { margin-bottom: 12px; }
+
+/* Parties repliées de la fiche (programme, responsables) : sous les quatre questions. */
+.complements { margin-top: 16px; }
+.bloc-replie { margin-top: 12px; padding: 14px 20px; border-radius: var(--rayon); background: var(--surface); }
+.bloc-replie > summary { font-weight: 700; cursor: pointer; }
+.bloc-replie[open] > summary { margin-bottom: 12px; }
+
+/* Tableau de traçabilité de l'atelier : défile seul sur téléphone. */
+.trace-cadre { overflow-x: auto; }
+.trace { min-width: 640px; border-collapse: collapse; font-size: var(--t-petit); }
+.trace th, .trace td { padding: 8px 10px; border-bottom: 1px solid #d5e0da; text-align: left; vertical-align: top; }

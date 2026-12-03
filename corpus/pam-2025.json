@@ -28,10 +28,27 @@
     }
   ],
   "passages_par_champ": {
-    "resultat": ["efficacite-12"],
-    "chiffres": ["efficacite-12"],
-    "limites": ["efficacite-12", "durabilite-21"],
-    "recommandations": ["recommandation-1"]
+    "resultat": [
+      "efficacite-12"
+    ],
+    "contexte": [
+      "efficacite-12",
+      "durabilite-21"
+    ],
+    "chiffres": [
+      "efficacite-12"
+    ],
+    "limites": [
+      "efficacite-12",
+      "durabilite-21"
+    ],
+    "recommandations": [
+      "recommandation-1"
+    ],
+    "contact": [
+      "efficacite-12",
+      "recommandation-1"
+    ]
   },
   "facts": [
     {
@@ -42,7 +59,9 @@
       "population": "écoles visées par la phase 2",
       "acteur": "gouvernement",
       "periode": "à partir de la deuxième année ; constat à mi-parcours",
-      "champs": ["chiffres"],
+      "champs": [
+        "chiffres"
+      ],
       "source": "efficacite-12"
     },
     {
@@ -69,7 +88,12 @@
       "type": "contexte",
       "valeur": 2,
       "unite": "phase du programme",
-      "champs": ["resultat", "chiffres", "limites"],
+      "champs": [
+        "resultat",
+        "contexte",
+        "chiffres",
+        "limites"
+      ],
       "source": "efficacite-12"
     },
     {
@@ -77,7 +101,11 @@
       "type": "contexte",
       "valeur": 2020,
       "unite": "année de la subvention",
-      "champs": ["chiffres", "limites"],
+      "champs": [
+        "contexte",
+        "chiffres",
+        "limites"
+      ],
       "source": "durabilite-21"
     },
     {
@@ -85,7 +113,9 @@
       "type": "réserve",
       "valeur": 2026,
       "unite": "année au-delà de laquelle le financement est incertain",
-      "champs": ["limites"],
+      "champs": [
+        "limites"
+      ],
       "source": "durabilite-21"
     },
     {
@@ -99,15 +129,19 @@
       "type": "contexte",
       "valeur": "2e",
       "unite": "année de mise en œuvre à partir de laquelle l’objectif s’appliquait",
-      "champs": ["chiffres"],
+      "champs": [
+        "chiffres"
+      ],
       "source": "efficacite-12"
     }
   ],
   "brouillon": {
     "resultat": "Selon les évaluateurs, le programme a atteint une grande partie de ses résultats d’étape. La faim à midi a baissé. L’inscription et la présence à l’école s’améliorent. La lecture et l’écriture progressent.",
+    "contexte": "Le rapport évalue à mi-parcours la phase 2 du programme McGovern-Dole de repas à l’école en Côte d’Ivoire. Cette phase correspond à l’aide financière de l’année budgétaire 2020. Les passages retenus ne précisent ni l’objectif du programme, ni son public.",
     "chiffres": "Le gouvernement devait prendre en charge 25 jours de repas à l’école par an. Cela concernait les écoles de la phase 2 du programme. Cela devait commencer à partir de la deuxième année de mise en œuvre. À mi-parcours, ce n’était pas fait.",
-    "limites": "Les résultats changent selon les régions et les groupes. Des engagements prévus pour le passage au gouvernement n’ont pas été respectés. Cela pèse aussi sur l’efficacité. La phase 2 correspond à l’aide financière de l’année budgétaire 2020. Les communautés se mobilisent et les formations continuent. Le gouvernement s’engage peu à peu à financer plus. Cela aide le programme à durer. Mais le passage au gouvernement reste difficile. La gestion des moyens et le besoin d’aide extérieure posent aussi problème. Ces difficultés pourraient empêcher le programme de durer. L’entrée complète des écoles aidées dans le budget du pays n’est pas encore faite. L’appui de la loi, attendu pour garantir l’argent, n’est pas encore là. L’argent après 2026 n’est donc pas sûr.",
-    "recommandations": "Les évaluateurs conseillent au Programme alimentaire mondial (PAM) d’insister sur les engagements du passage au gouvernement. Le PAM peut informer les personnes concernées et proposer des solutions pour réduire les écarts. Il peut pousser le pays à signer les engagements de la Coalition pour les repas scolaires. Après la signature, les actions devront suivre ces engagements. Il peut revoir le calendrier, avec des dates réalistes. Il peut aussi réduire les jours demandés au gouvernement, pour obtenir son accord. Ce sont des conseils, pas des actions confirmées."
+    "limites": "Les résultats changent selon les régions et les groupes. Des engagements prévus pour le passage au gouvernement n’ont pas été respectés. Cela pèse aussi sur l’efficacité. Les communautés se mobilisent et les formations continuent. Le gouvernement s’engage peu à peu à financer plus. Cela aide le programme à durer. Mais le passage au gouvernement reste difficile. La gestion des moyens et le besoin d’aide extérieure posent aussi problème. Ces difficultés pourraient empêcher le programme de durer. L’entrée complète des écoles aidées dans le budget du pays n’est pas encore faite. L’appui de la loi, attendu pour garantir l’argent, n’est pas encore là. L’argent après 2026 n’est donc pas sûr.",
+    "recommandations": "Les évaluateurs conseillent au Programme alimentaire mondial (PAM) d’insister sur les engagements du passage au gouvernement. Le PAM peut informer les personnes concernées et proposer des solutions pour réduire les écarts. Il peut pousser le pays à signer les engagements de la Coalition pour les repas scolaires. Après la signature, les actions devront suivre ces engagements. Il peut revoir le calendrier, avec des dates réalistes. Il peut aussi réduire les jours demandés au gouvernement, pour obtenir son accord. Ce sont des conseils, pas des actions confirmées.",
+    "contact": "Le gouvernement devait prendre en charge des jours de repas à l’école. Le PAM est l’organisme à qui s’adresse la recommandation. Contact non précisé dans les passages retenus du rapport."
   },
   "sha256_pdf": "47afe8b933b3fee65a94328473362cce65c6936fc60c7c72e871942e2edbed5e",
   "langue": "fr",
