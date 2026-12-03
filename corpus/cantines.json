@@ -3,7 +3,7 @@
   "report_date": "Avril 2025",
   "period": "Mise en œuvre examinée : septembre 2021 à avril 2024",
   "url": "https://wfp.tind.io/nanna/record/131024/files/ELR%203635%20v.1-French.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
-  "references": "PAM, DE/CICO/2023/012. Résumé exécutif : §12, §21 et §23 (recommandation 1). Pages PDF 9, 11 et 12 ; pages imprimées 10, 12 et 13.",
+  "references": "PAM, DE/CICO/2023/012. Résumé exécutif : §12, §21 et §23 (recommandation 1). Pages PDF 9, 11 et 12, pages imprimées 10, 12 et 13.",
   "passages": [
     {
       "id": "efficacite-12",
@@ -58,7 +58,7 @@
       "unite": "jours de repas par an",
       "population": "écoles visées par la phase 2",
       "acteur": "gouvernement",
-      "periode": "à partir de la deuxième année ; constat à mi-parcours",
+      "periode": "à partir de la deuxième année, constat à mi-parcours",
       "champs": [
         "chiffres"
       ],
@@ -67,13 +67,13 @@
     {
       "id": "F2",
       "type": "réserve",
-      "texte": "Variations régionales et démographiques ; engagements de transition non respectés.",
+      "texte": "Variations régionales et démographiques. Engagements de transition non respectés.",
       "source": "efficacite-12"
     },
     {
       "id": "F3",
       "type": "réserve",
-      "texte": "Financement au-delà de 2026 incertain ; intégration budgétaire inachevée.",
+      "texte": "Financement au-delà de 2026 incertain. Intégration budgétaire inachevée.",
       "source": "durabilite-21"
     },
     {

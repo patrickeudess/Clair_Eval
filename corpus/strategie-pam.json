@@ -3,7 +3,7 @@
   "report_date": "12 septembre 2025",
   "period": "Activités examinées : janvier 2019 à juin 2024",
   "url": "https://executiveboard.wfp.org/document_download/WFP-0000168815",
-  "references": "PAM, WFP/EB.2/2025/6-C/2 (Conseil d’administration, novembre 2025). Résumé pages 1-2 ; §3 page 4 ; §27 page 11.",
+  "references": "PAM, WFP/EB.2/2025/6-C/2 (Conseil d’administration, novembre 2025). Résumé pages 1-2, §3 page 4 et §27 page 11.",
   "nature": "Évaluation indépendante commandée par le Bureau de l’évaluation du PAM",
   "passages": [
     {
@@ -186,7 +186,7 @@
     "contact": "L’évaluation a été réalisée par une équipe indépendante, à la demande et sous la direction du Bureau de l’évaluation du PAM. Le rapport nomme la Directrice de l’évaluation du PAM comme coordonnatrice responsable. Contact non précisé dans le rapport pour le public en Côte d’Ivoire."
   },
   "brouillon_origine": {
-    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application, sans appel API",
     "prompt": "v2",
     "brut": {
       "statut": "Brouillon généré par IA — à vérifier",
@@ -245,7 +245,7 @@
           "a_verifier": ""
         },
         {
-          "element": "Zones les plus touchées mal couvertes ; sous-financement",
+          "element": "Zones les plus touchées mal couvertes, sous-financement",
           "passage": "resume-couverture (p. 2)",
           "reformulation": "Résultat principal et limites",
           "a_verifier": ""
@@ -257,7 +257,7 @@
           "a_verifier": ""
         },
         {
-          "element": "Objectif du plan ; sept régions",
+          "element": "Objectif du plan et sept régions",
           "passage": "resume-plan (p. 1)",
           "reformulation": "Contexte",
           "a_verifier": "« acteurs ivoiriens » reformule « institutions et acteurs nationaux »."
@@ -283,7 +283,7 @@
       ],
       "ambiguites": [
         "Le paragraphe 26 (hors passages retenus) précise que les groupes comparés sont les ménages couverts ou non par le projet McGovern-Dole : à vérifier avant publication.",
-        "Le terme « résilience » n’est pas défini dans les passages ; la reformulation « résister aux chocs » demande la validation du relecteur.",
+        "Le terme « résilience » n’est pas défini dans les passages. La reformulation « résister aux chocs » demande la validation du relecteur.",
         "Le rapport ne désigne pas de service à contacter pour le public en Côte d’Ivoire."
       ]
     }

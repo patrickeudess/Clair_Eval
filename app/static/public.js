@@ -41,7 +41,7 @@ function afficher(data) {
     if (i < cles.length - 1) bas.append(bouton('Suivant', () => montrer(i + 1, true)));
     else {
       const partage = el('a', 'Partager sur WhatsApp', 'bouton');
-      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval — ' + data.source.title + ' : ' + location.origin + location.pathname);
+      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval : ' + data.source.title + '\n' + location.origin + location.pathname);
       partage.target = '_blank';
       partage.rel = 'noopener';
       bas.append(partage);

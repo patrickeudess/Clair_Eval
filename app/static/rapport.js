@@ -25,7 +25,7 @@ function panneauFiche(r) {
     const response = await fetch('/api/rapports/' + encodeURIComponent(id));
     if (!response.ok) throw Error();
     const r = await response.json();
-    document.title = r.title + ' — Clair_Eval';
+    document.title = r.title + ' | Clair_Eval';
 
     const tete = el('div', '', 'notice-tete');
     tete.append(el('h1', fr(r.title)),
@@ -36,7 +36,7 @@ function panneauFiche(r) {
     const h = el('h2', 'À propos du document');
     h.id = 'apropos';
     const infos = el('dl', '', 'infos');
-    for (const [label, text] of [['Organisme', r.organisation], ['Année', r.year + ' — ' + r.year_note], ['Période étudiée', r.period],
+    for (const [label, text] of [['Organisme', r.organisation], ['Année', r.year + ' (' + r.year_note + ')'], ['Période étudiée', r.period],
       ['Régions', r.zones.join(', ')], ['Langue du document', r.language], ['Lien vérifié le', dateFr(r.checked_on)]]) {
       const ligne = el('div');
       ligne.append(el('dt', label), el('dd', text));

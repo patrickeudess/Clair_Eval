@@ -39,7 +39,7 @@ with sync_playwright() as p:
     for width in [320,390,768,1365]:
         page.set_viewport_size({'width':width,'height':900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-    page.get_by_role('link',name='Cantines scolaires : évaluation à mi-parcours du programme 2020–2026',exact=True).click()
+    page.get_by_role('link',name='Cantines scolaires : évaluation à mi-parcours du programme 2020-2026',exact=True).click()
     page.get_by_role('heading',name='À propos du document').wait_for()
     assert page.get_by_role('link',name='Consulter la source officielle').get_attribute('href').startswith('https://www.wfp.org/')
     for width in [320,390,768,1365]:

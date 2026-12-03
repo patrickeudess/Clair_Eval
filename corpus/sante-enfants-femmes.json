@@ -109,7 +109,7 @@
       "id": "F2",
       "type": "engagement (non réalisé à la date du document)",
       "valeur": "15 %",
-      "unite": "hausse annuelle promise du budget de la santé ; aussi la cible d’Abuja",
+      "unite": "hausse annuelle promise du budget de la santé, et cible d’Abuja",
       "champs": [
         "chiffres",
         "limites"
@@ -133,11 +133,11 @@
     "contexte": "Ce document de l’UNICEF n’est pas l’évaluation d’un programme. C’est une analyse de la situation de la santé des enfants et des femmes en Côte d’Ivoire. Il décrit l’accès aux soins, les obstacles et propose des recommandations.",
     "chiffres": "Consultations avant la naissance : en 2016, 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées, contre 44,2 % en 2012. Ce taux était de 32,1 % dans les ménages les plus pauvres et dans le Nord, et de 35,7 % dans le Nord-Ouest. Accouchement : en 2016, 30,2 % des accouchements ont eu lieu hors d’une structure de santé et 25,8 % des naissances se sont faites sans personnel qualifié. Vaccination : en 2016, 32,1 % des enfants de 12 à 23 mois n’avaient pas reçu le vaccin Pentavalent 3 (44,4 % dans les ménages les plus pauvres). Excision : en 2016, 36,7 % des femmes de 15 à 49 ans et 11 % des filles de moins de 15 ans avaient subi une mutilation génitale. Budget : l’État consacre au plus 6 % de son budget à la santé, loin de la cible de 15 % fixée à Abuja en 2001 par les chefs d’État africains. Les ménages paient eux-mêmes 48 % des dépenses totales de santé (2016).",
     "limites": "Ce document décrit une situation. Il ne mesure pas l’effet d’un programme précis. La plupart des chiffres datent de 2016 : la situation actuelle peut avoir changé. Ce sont des moyennes nationales : les ménages les plus pauvres et certaines régions sont bien moins servis. Le faible budget public laisse une part excessive des dépenses de santé aux familles (48 % en 2016). En avril 2019, le gouvernement s’est engagé à augmenter le budget de la santé de 15 % par an. Le document ne dit pas si cet engagement a été tenu.",
-    "recommandations": "Les recommandations clés portent sur ces sujets. Renforcer le système de santé : plus de budget, en priorité pour les soins de santé primaires ; du personnel qualifié dans les centres de santé ; des médicaments et des vaccins disponibles partout ; des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
+    "recommandations": "Les recommandations clés portent sur plusieurs sujets. Pour renforcer le système de santé, le document conseille plus de budget, en priorité pour les soins de santé primaires, du personnel qualifié dans les centres de santé, des médicaments et des vaccins disponibles partout, et des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
     "contact": "Le document cite le gouvernement pour l’engagement sur le budget de la santé. Il ne désigne pas qui doit mettre en œuvre chaque recommandation. Contact non précisé dans le rapport."
   },
   "brouillon_origine": {
-    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application, sans appel API",
     "prompt": "v2",
     "brut": {
       "statut": "Brouillon généré par IA — à vérifier",
@@ -146,7 +146,7 @@
         "contexte": "Ce document de l’UNICEF n’est pas l’évaluation d’un programme. C’est une analyse de la situation de la santé des enfants et des femmes en Côte d’Ivoire. Il décrit l’accès aux soins, les obstacles et propose des recommandations.",
         "chiffres": "Consultations avant la naissance : en 2016, 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées, contre 44,2 % en 2012. Ce taux était de 32,1 % dans les ménages les plus pauvres et dans le Nord, et de 35,7 % dans le Nord-Ouest. Accouchement : en 2016, 30,2 % des accouchements ont eu lieu hors d’une structure de santé et 25,8 % des naissances se sont faites sans personnel qualifié. Vaccination : en 2016, 32,1 % des enfants de 12 à 23 mois n’avaient pas reçu le vaccin Pentavalent 3 (44,4 % dans les ménages les plus pauvres). Excision : en 2016, 36,7 % des femmes de 15 à 49 ans et 11 % des filles de moins de 15 ans avaient subi une mutilation génitale. Budget : l’État consacre au plus 6 % de son budget à la santé, loin de la cible de 15 % fixée à Abuja en 2001 par les chefs d’État africains. Les ménages paient eux-mêmes 48 % des dépenses totales de santé (2016).",
         "limites": "Ce document décrit une situation. Il ne mesure pas l’effet d’un programme précis. La plupart des chiffres datent de 2016 : la situation actuelle peut avoir changé. Ce sont des moyennes nationales : les ménages les plus pauvres et certaines régions sont bien moins servis. Le faible budget public laisse une part excessive des dépenses de santé aux familles (48 % en 2016). En avril 2019, le gouvernement s’est engagé à augmenter le budget de la santé de 15 % par an. Le document ne dit pas si cet engagement a été tenu.",
-        "recommandations": "Les recommandations clés portent sur ces sujets. Renforcer le système de santé : plus de budget, en priorité pour les soins de santé primaires ; du personnel qualifié dans les centres de santé ; des médicaments et des vaccins disponibles partout ; des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
+        "recommandations": "Les recommandations clés portent sur plusieurs sujets. Pour renforcer le système de santé, le document conseille plus de budget, en priorité pour les soins de santé primaires, du personnel qualifié dans les centres de santé, des médicaments et des vaccins disponibles partout, et des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
         "contact": "Le document cite le gouvernement pour l’engagement sur le budget de la santé. Il ne désigne pas qui doit mettre en œuvre chaque recommandation. Contact non précisé dans le rapport."
       },
       "reperes": {
@@ -210,7 +210,7 @@
           "a_verifier": ""
         },
         {
-          "element": "Dépenses publiques ≤ 6 % ; cible d’Abuja 15 % ; ménages 48 %",
+          "element": "Dépenses publiques de 6 % au plus, cible d’Abuja de 15 %, part des ménages de 48 %",
           "passage": "depenses-titre, depenses (p. 3)",
           "reformulation": "Chiffres et limites",
           "a_verifier": ""

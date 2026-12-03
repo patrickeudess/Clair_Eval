@@ -152,7 +152,7 @@
     "contact": "Le document ne désigne pas qui doit mettre en œuvre chaque recommandation. Il cite la Primature pour la coordination du secteur. Contact non précisé dans le rapport."
   },
   "brouillon_origine": {
-    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application, sans appel API",
     "prompt": "v2",
     "brut": {
       "statut": "Brouillon généré par IA — à vérifier",
@@ -204,7 +204,7 @@
           "element": "Accès à l’eau 72,9 / 87,7 / 57,8 / 47 %",
           "passage": "acces-eau (p. 1)",
           "reformulation": "Résultat principal et chiffres",
-          "a_verifier": "Le passage parle de « ménages » ; garder « ménages », pas « habitants »."
+          "a_verifier": "Le passage parle de « ménages ». Garder ce mot, ne pas écrire « habitants »."
         },
         {
           "element": "Eau contaminée par E. coli 53,6 %",
@@ -213,7 +213,7 @@
           "a_verifier": "« E. coli » n’est pas expliqué dans le document."
         },
         {
-          "element": "Assainissement 28,3 % (2012) → 32,1 % (2017)",
+          "element": "Assainissement : 28,3 % en 2012, 32,1 % en 2017",
           "passage": "assainissement (p. 1)",
           "reformulation": "Chiffres",
           "a_verifier": "Ici la base est la « population », pas les ménages."
@@ -240,7 +240,7 @@
           "element": "Budget 2018 : 1,8 %, 6 USD par tête, 71 au Sénégal",
           "passage": "budget (p. 3)",
           "reformulation": "Chiffres et limites",
-          "a_verifier": "« 71 » : le document ne répète pas l’unité ; lu comme dollars américains par tête."
+          "a_verifier": "« 71 » : le document ne répète pas l’unité. Lu comme des dollars américains par tête."
         },
         {
           "element": "Sept recommandations clés",
@@ -251,8 +251,8 @@
       ],
       "ambiguites": [
         "Le document est une analyse de situation de l’UNICEF, pas une évaluation : la fiche doit le dire clairement.",
-        "Les définitions des niveaux de service (« au moins élémentaire ») figurent en note page 4 ; elles ne sont pas reprises dans la fiche.",
-        "Les chiffres « 28,3 % » désignent deux choses différentes (assainissement en 2012 ; lavage des mains en ville) : vérifier qu’ils ne sont pas confondus.",
+        "Les définitions des niveaux de service (« au moins élémentaire ») figurent en note page 4. Elles ne sont pas reprises dans la fiche.",
+        "Les chiffres « 28,3 % » désignent deux choses différentes (assainissement en 2012, lavage des mains en ville). Vérifier qu’ils ne sont pas confondus.",
         "L’explication de l’assainissement (« les toilettes et l’évacuation des eaux usées ») est une explication ajoutée : à valider."
       ]
     }

@@ -141,24 +141,24 @@
     }
   ],
   "brouillon": {
-    "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention : ce rapport est le bilan que les Nations Unies font de leur propre action ; il ne présente qu’un court résumé de cette évaluation.",
+    "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention, ce rapport est le bilan que les Nations Unies font de leur propre action. Il ne présente qu’un court résumé de cette évaluation.",
     "contexte": "Les Nations Unies présentent chaque année leur action en Côte d’Ivoire. Ce rapport porte sur l’année 2024. Leur action suit un Cadre de coopération pour le développement durable (CCDD), prévu pour 2021-2025. En 2024, ce cadre a été évalué.",
     "chiffres": "Montants en millions de dollars américains pour 2024 : 183,6 étaient nécessaires et 157,1 étaient disponibles, soit 85,6 % des besoins. 64 % des fonds mobilisés sont allés aux actions pour la population (santé, éducation, protection sociale). 18 % sont allés à la prospérité, 12 % à la paix et aux partenariats, et 7 % à l’environnement (pilier Planète).",
     "limites": "Ce document est un rapport d’activité écrit par les Nations Unies elles-mêmes. Ce n’est pas une évaluation indépendante. Il affirme que l’impact a été confirmé par une évaluation indépendante, mais cette fiche ne s’appuie que sur le résumé qu’en donne le rapport. Le rapport reconnaît que des efforts restent indispensables, notamment pour réduire les inégalités. Il prévoit aussi un financement plus difficile, car les ressources disponibles se raréfient.",
-    "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs ; d’intégrer le genre et l’inclusion dans les programmes ; de concentrer les efforts sur des zones choisies pour un plus fort impact ; de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire ; de renforcer le partenariat avec le secteur privé. Elle retient aussi des leçons : associer le Gouvernement, la société civile et les Nations Unies ; avoir une coordination claire ; faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
+    "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs, d’intégrer le genre et l’inclusion dans les programmes, et de concentrer les efforts sur des zones choisies pour un plus fort impact. Elle recommande aussi de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire et de renforcer le partenariat avec le secteur privé. Elle en tire des leçons : associer le Gouvernement, la société civile et les Nations Unies, organiser une coordination claire, et faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
     "contact": "Le rapport est signé par la Coordonnatrice résidente des Nations Unies en Côte d’Ivoire. Adresse indiquée dans le rapport : Abidjan - Plateau, avenue Marchand, rue Gourgas. Courriel : rcs-civ@un.org. Site : cotedivoire.un.org/fr."
   },
   "brouillon_origine": {
-    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application, sans appel API",
     "prompt": "v2",
     "brut": {
       "statut": "Brouillon généré par IA — à vérifier",
       "fiche": {
-        "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention : ce rapport est le bilan que les Nations Unies font de leur propre action ; il ne présente qu’un court résumé de cette évaluation.",
+        "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention, ce rapport est le bilan que les Nations Unies font de leur propre action. Il ne présente qu’un court résumé de cette évaluation.",
         "contexte": "Les Nations Unies présentent chaque année leur action en Côte d’Ivoire. Ce rapport porte sur l’année 2024. Leur action suit un Cadre de coopération pour le développement durable (CCDD), prévu pour 2021-2025. En 2024, ce cadre a été évalué.",
         "chiffres": "Montants en millions de dollars américains pour 2024 : 183,6 étaient nécessaires et 157,1 étaient disponibles, soit 85,6 % des besoins. 64 % des fonds mobilisés sont allés aux actions pour la population (santé, éducation, protection sociale). 18 % sont allés à la prospérité, 12 % à la paix et aux partenariats, et 7 % à l’environnement (pilier Planète).",
         "limites": "Ce document est un rapport d’activité écrit par les Nations Unies elles-mêmes. Ce n’est pas une évaluation indépendante. Il affirme que l’impact a été confirmé par une évaluation indépendante, mais cette fiche ne s’appuie que sur le résumé qu’en donne le rapport. Le rapport reconnaît que des efforts restent indispensables, notamment pour réduire les inégalités. Il prévoit aussi un financement plus difficile, car les ressources disponibles se raréfient.",
-        "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs ; d’intégrer le genre et l’inclusion dans les programmes ; de concentrer les efforts sur des zones choisies pour un plus fort impact ; de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire ; de renforcer le partenariat avec le secteur privé. Elle retient aussi des leçons : associer le Gouvernement, la société civile et les Nations Unies ; avoir une coordination claire ; faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
+        "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs, d’intégrer le genre et l’inclusion dans les programmes, et de concentrer les efforts sur des zones choisies pour un plus fort impact. Elle recommande aussi de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire et de renforcer le partenariat avec le secteur privé. Elle en tire des leçons : associer le Gouvernement, la société civile et les Nations Unies, organiser une coordination claire, et faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
         "contact": "Le rapport est signé par la Coordonnatrice résidente des Nations Unies en Côte d’Ivoire. Adresse indiquée dans le rapport : Abidjan - Plateau, avenue Marchand, rue Gourgas. Courriel : rcs-civ@un.org. Site : cotedivoire.un.org/fr."
       },
       "reperes": {
@@ -204,7 +204,7 @@
           "element": "Ressources 183,6 / 157,1 millions USD, 85,6 %",
           "passage": "ressources (p. 60-61)",
           "reformulation": "Chiffres",
-          "a_verifier": "Chiffres lus dans un graphique ; l’unité (millions d’USD) vient de la légende du graphique voisin. Lecture à vérifier sur l’original."
+          "a_verifier": "Chiffres lus dans un graphique. L’unité (millions d’USD) vient de la légende du graphique voisin. Lecture à vérifier sur l’original."
         },
         {
           "element": "Répartition 64 / 18 / 12 / 7 %",
@@ -213,7 +213,7 @@
           "a_verifier": ""
         },
         {
-          "element": "Efforts supplémentaires ; raréfaction des ressources",
+          "element": "Efforts supplémentaires et raréfaction des ressources",
           "passage": "avant-propos-efforts, perspectives",
           "reformulation": "Limites",
           "a_verifier": ""
@@ -232,7 +232,7 @@
         }
       ],
       "ambiguites": [
-        "C’est un rapport d’activité : l’évaluation indépendante citée n’est pas jointe ; sa référence n’est pas donnée dans les passages retenus.",
+        "C’est un rapport d’activité : l’évaluation indépendante citée n’est pas jointe et sa référence n’est pas donnée dans les passages retenus.",
         "Les montants de ressources sont lus dans un graphique (« 183,6 m », « 157,1 m ») : lecture à vérifier sur l’original.",
         "Le tableau de la page 62 donne aussi un taux de décaissement de 78 % : non repris, à ajouter si le relecteur le juge utile.",
         "La date exacte de publication n’est pas indiquée dans le document."

@@ -412,7 +412,7 @@ function tableauTrace(lignes) {
   thead.append(tete);
   for (const l of lignes) {
     const tr = el('tr');
-    for (const k of ['element', 'passage', 'reformulation', 'a_verifier']) tr.append(el('td', l[k] || '—'));
+    for (const k of ['element', 'passage', 'reformulation', 'a_verifier']) tr.append(el('td', l[k] || ''));
     tbody.append(tr);
   }
   table.append(thead, tbody);

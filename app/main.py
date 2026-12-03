@@ -177,7 +177,7 @@ def create_app(db_path=None):
             source, origine = f['source'], f['source'].get('brouillon_origine', {})
             content = source['brouillon']
             ajouter_version(con, cle,
-                origine.get('modele', 'brouillon préparé hors application avec des outils d’IA (Codex, puis Claude) — sans appel API'),
+                origine.get('modele', 'brouillon préparé hors application avec des outils d’IA (Codex, puis Claude), sans appel API'),
                 prompt if origine.get('prompt') == 'v2' else 'Aucun prompt enregistré : brouillon rédigé hors application, sans appel API.',
                 json.dumps(origine.get('brut', content), ensure_ascii=False), content, 'Proposition initiale, non relue.',
                 source, check(source, content))

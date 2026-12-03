@@ -1,11 +1,11 @@
 [
   {
     "id": "cantines-2025",
-    "title": "Cantines scolaires : évaluation à mi-parcours du programme 2020–2026",
+    "title": "Cantines scolaires : évaluation à mi-parcours du programme 2020-2026",
     "organisation": "PAM",
     "year": 2025,
     "year_note": "Rapport daté d’avril 2025",
-    "period": "Septembre 2021 – avril 2024",
+    "period": "Septembre 2021 à avril 2024",
     "type": "Évaluation",
     "categories": [
       "Éducation",
@@ -37,8 +37,8 @@
     "title": "Cantines scolaires : évaluation finale de la première phase",
     "organisation": "PAM",
     "year": 2024,
-    "year_note": "Notice publiée le 12 janvier 2024 ; période étudiée : 2015–2021",
-    "period": "2015–2021",
+    "year_note": "Notice publiée le 12 janvier 2024. Période étudiée : 2015 à 2021",
+    "period": "2015 à 2021",
     "type": "Évaluation",
     "categories": [
       "Éducation",
@@ -65,8 +65,8 @@
     "title": "Alimentation scolaire : première évaluation à mi-parcours",
     "organisation": "PAM",
     "year": 2018,
-    "year_note": "Année de fin de la période étudiée ; la date de la notice est antérieure à cette fin de période",
-    "period": "Septembre 2016 – juin 2018",
+    "year_note": "Année de fin de la période étudiée. La notice date d’avant cette fin de période",
+    "period": "Septembre 2016 à juin 2018",
     "type": "Évaluation",
     "categories": [
       "Éducation",
@@ -88,7 +88,7 @@
     "organisation": "PAM",
     "year": 2025,
     "year_note": "Notice publiée le 16 septembre 2025",
-    "period": "2019–2025",
+    "period": "2019 à 2025",
     "type": "Évaluation",
     "categories": [
       "Alimentation et agriculture",
@@ -99,7 +99,7 @@
     ],
     "source_url": "https://www.wfp.org/publications/evaluation-cote-divoire-wfp-country-strategic-plan-2019-2025",
     "description": "Évaluation de la stratégie pays : nutrition, repas scolaires, résilience et capacités nationales. Un rapport succinct est disponible en français.",
-    "language": "Français (rapport succinct) ; anglais (rapport complet)",
+    "language": "Français (rapport succinct), anglais (rapport complet)",
     "pdf_url": "https://executiveboard.wfp.org/document_download/WFP-0000168815",
     "checked_on": "2026-12-01",
     "summary_key": "strategie-pam",
@@ -114,7 +114,7 @@
     "title": "UNICEF Côte d’Ivoire : rapport annuel 2024",
     "organisation": "UNICEF",
     "year": 2024,
-    "year_note": "Année du bilan ; date de publication non précisée sur la notice",
+    "year_note": "Année du bilan. Date de publication non précisée sur la notice",
     "period": "Année 2024",
     "type": "Rapport annuel",
     "categories": [
@@ -137,7 +137,7 @@
     "title": "UNICEF Côte d’Ivoire : rapport annuel 2023",
     "organisation": "UNICEF",
     "year": 2023,
-    "year_note": "Année du bilan ; date de publication non précisée sur la notice",
+    "year_note": "Année du bilan. Date de publication non précisée sur la notice",
     "period": "Année 2023",
     "type": "Rapport annuel",
     "categories": [
@@ -161,7 +161,7 @@
     "organisation": "UNICEF",
     "year": 2021,
     "year_note": "Publication : août 2021",
-    "period": "Analyse publiée en août 2021 ; données de plusieurs années",
+    "period": "Analyse publiée en août 2021, avec des données de plusieurs années",
     "type": "Étude de situation",
     "categories": [
       "Eau et assainissement",
@@ -189,7 +189,7 @@
     "organisation": "UNICEF",
     "year": 2021,
     "year_note": "Publication : août 2021",
-    "period": "Analyse publiée en août 2021 ; données de plusieurs années",
+    "period": "Analyse publiée en août 2021, avec des données de plusieurs années",
     "type": "Étude de situation",
     "categories": [
       "Santé",
@@ -216,7 +216,7 @@
     "title": "Nations Unies en Côte d’Ivoire : rapport annuel 2024",
     "organisation": "Nations Unies",
     "year": 2024,
-    "year_note": "Année du bilan ; publication de la notice : 4 août 2025",
+    "year_note": "Année du bilan. Notice publiée le 4 août 2025",
     "period": "Année 2024",
     "type": "Rapport annuel",
     "categories": [
@@ -244,7 +244,7 @@
     "title": "Nations Unies en Côte d’Ivoire : rapport annuel 2023",
     "organisation": "Nations Unies",
     "year": 2023,
-    "year_note": "Année du bilan ; fichier diffusé dans le répertoire de mai 2024",
+    "year_note": "Année du bilan. Fichier diffusé dans le répertoire de mai 2024",
     "period": "Année 2023",
     "type": "Rapport annuel",
     "categories": [
