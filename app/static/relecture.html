@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14654c">
 <title>Vérifier une fiche — Clair_Eval</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/commun.js" defer></script>
 <script src="/static/review.js" defer></script>
 </head>
-<body>
+<body class="page-relecture">
 <a class="evitement" href="#main">Aller au contenu</a>
-<header><a class="marque" href="/">Clair_Eval</a><button id="logout" class="discret" type="button" hidden>Sortir</button></header>
+<header class="barre">
+  <a class="marque" href="/" aria-label="Clair_Eval, accueil"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M10 16.5l4 4 8-9"/></svg>Clair_Eval</a>
+  <p class="barre-espace">Espace de relecture</p>
+  <button id="logout" class="discret" type="button" hidden>Sortir</button>
+</header>
 <main id="main">
 <div id="message" role="status" aria-live="polite"></div>
 <form id="login" class="feuille" hidden>
@@ -36,6 +41,6 @@
 </details>
 </div>
 </main>
-<footer><p>Une personne décide toujours.</p><a id="accueil" href="/">Page d’accueil</a></footer>
+<footer class="pied"><p>Une personne décide toujours.</p><a id="accueil" href="/">Page d’accueil</a></footer>
 </body>
 </html>

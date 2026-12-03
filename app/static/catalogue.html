@@ -1,9 +1,80 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Trouvez des rapports publics sur la Côte d’Ivoire. Explorez les sources officielles par thème, organisme et année."><title>Catalogue des rapports publics — Clair_Eval</title><link rel="stylesheet" href="/static/catalogue-base.css"><link rel="stylesheet" href="/static/catalogue.css"><script src="/static/catalogue.js" defer></script></head>
-<body><a class="skip" href="#main">Aller au contenu</a><header><nav><a class="brand" href="/"><b>C</b>Clair_Eval</a><div class="navlinks"><a href="/" aria-current="page">Catalogue</a><a href="#methode">Notre méthode</a><a href="/relecture">Espace de relecture</a></div></nav></header>
-<main id="main"><section class="catalogue-hero"><div><span class="eyebrow">La documentation publique, accessible</span><h1>Trouvez un rapport.<br>Comprenez ses résultats.</h1><p>Éducation, santé, services essentiels : retrouvez les documents publics sur la Côte d’Ivoire et les fiches simplifiées disponibles.</p></div><aside class="catalogue-stats" aria-label="Contenu du catalogue"><strong id="total-stat">—</strong><span>rapports référencés</span><hr><span id="summary-stat">Chargement des références…</span><small>Une sélection vérifiée, enrichie progressivement.</small></aside></section>
-<section aria-label="Rechercher un rapport" id="catalogue"><form id="search-form" role="search"><label for="query">Quel sujet vous intéresse ?</label><div class="searchbar"><input type="search" id="query" name="q" placeholder="Ex. cantines scolaires, santé, eau…" autocomplete="off"><button>Rechercher</button></div></form><div id="category-tabs" class="category-tabs" aria-label="Choisir un thème"></div>
-<div class="catalogue-layout"><aside class="filters"><div class="filter-heading"><h2>Affiner la recherche</h2><button type="button" id="reset" class="text-button">Effacer</button></div><label for="organisation">Organisme</label><select id="organisation"><option value="">Tous les organismes</option></select><label for="year">Année de référence</label><select id="year"><option value="">Toutes les années</option></select><label for="type">Type de document</label><select id="type"><option value="">Tous les types</option></select><label for="zone">Zone couverte</label><select id="zone"><option value="">Toutes les zones</option></select><label for="status">Fiche simplifiée</label><select id="status"><option value="">Tous les rapports</option><option value="available">Disponible et relue</option><option value="pending">En cours de relecture</option><option value="unavailable">Non disponible</option></select><p class="subtle muted">L’année de référence peut être celle du bilan ou de la publication. La notice précise la période étudiée.</p></aside>
-<section aria-label="Résultats de recherche"><div class="results-head"><p id="result-count" role="status" aria-live="polite">Chargement…</p><div><label for="sort">Trier par</label><select id="sort"><option value="recent">Année décroissante</option><option value="oldest">Année croissante</option><option value="title">Titre de A à Z</option></select></div></div><div id="results"></div><button id="retry" class="secondary" hidden>Réessayer</button></section></div></section>
-<section id="methode" class="method-panel"><span class="eyebrow">Deux accès complémentaires</span><h2>Le rapport original et la fiche en langage simple</h2><div class="grid"><div><h3>Retrouver la source</h3><p>Chaque notice renvoie au document ou à la page officielle de son organisme. Les présentations décrivent le sujet du rapport, pas ses résultats.</p></div><div><h3>Comprendre les résultats</h3><p>Lorsqu’une fiche est disponible, elle présente les constats, les chiffres et les réserves. Sa publication nécessite une relecture humaine.</p></div></div><p class="subtle muted">Catalogue non exhaustif. Un rapport annuel décrit des activités ; il ne remplace pas une évaluation indépendante. Les catégories sont attribuées par Clair_Eval.</p></section><noscript><p>Activez JavaScript pour utiliser les filtres. Vous pouvez aussi consulter les catalogues officiels du <a href="https://www.wfp.org/publications">PAM</a> et de l’<a href="https://www.unicef.org/cotedivoire/recherches-et-rapports">UNICEF</a>.</p></noscript></main><footer><span>Clair_Eval · Évaluations des politiques publiques</span><span>Sources publiques · Accès sans compte</span></footer></body></html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Trouvez des rapports publics sur la Côte d’Ivoire. Lisez l’essentiel en mots simples, avec la source officielle.">
+<meta name="theme-color" content="#14654c">
+<title>Les rapports publics, en clair — Clair_Eval</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/commun.js" defer></script>
+<script src="/static/catalogue.js" defer></script>
+</head>
+<body class="page-catalogue">
+<a class="evitement" href="#main">Aller au contenu</a>
+<header class="barre">
+  <a class="marque" href="/" aria-label="Clair_Eval, accueil"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M10 16.5l4 4 8-9"/></svg>Clair_Eval</a>
+  <nav aria-label="Menu principal"><a href="/" aria-current="page">Rapports</a><a href="#methode">Comment ça marche</a><a href="/relecture">Relecture</a></nav>
+</header>
+<main id="main">
+  <section class="accueil" aria-labelledby="titre">
+    <h1 id="titre">Les rapports publics, en clair</h1>
+    <p class="chapeau">Trouvez un rapport sur la Côte d’Ivoire. Lisez l’essentiel en mots simples, avec la source.</p>
+    <form id="search-form" role="search">
+      <label for="query">Quel sujet vous intéresse ?</label>
+      <div class="recherche">
+        <input type="search" id="query" name="q" placeholder="Cantines, santé, eau…" autocomplete="off" enterkeyhint="search">
+        <button>Rechercher</button>
+      </div>
+    </form>
+    <p class="compte-total" id="summary-stat">Chargement des rapports…</p>
+  </section>
+
+  <section id="catalogue" aria-label="Rapports">
+    <div id="category-tabs" class="themes" role="group" aria-label="Choisir un thème"></div>
+    <div class="catalogue">
+      <details class="filtres" id="filtres">
+        <summary><span class="filtres-titre">Filtres</span><span id="filtres-actifs" class="filtres-actifs"></span></summary>
+        <div class="filtres-corps">
+          <label for="organisation">Organisme</label>
+          <select id="organisation"><option value="">Tous les organismes</option></select>
+          <label for="year">Année</label>
+          <select id="year"><option value="">Toutes les années</option></select>
+          <label for="type">Type de document</label>
+          <select id="type"><option value="">Tous les types</option></select>
+          <label for="zone">Région</label>
+          <select id="zone"><option value="">Toutes les régions</option></select>
+          <label for="status">Fiche simple</label>
+          <select id="status"><option value="">Tous les rapports</option><option value="available">Disponible et relue</option><option value="pending">En cours de relecture</option><option value="unavailable">Pas encore disponible</option></select>
+          <button type="button" id="reset" class="discret">Effacer</button>
+          <p class="note">L’année est celle du rapport. La période étudiée est indiquée dans chaque notice.</p>
+        </div>
+      </details>
+      <section class="resultats" aria-label="Résultats de recherche">
+        <div class="resultats-tete">
+          <p id="result-count" role="status" aria-live="polite">Chargement…</p>
+          <label class="tri" for="sort"><span>Trier</span> <select id="sort"><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="title">De A à Z</option></select></label>
+        </div>
+        <div id="results" class="liste"></div>
+        <button id="retry" class="secondaire" type="button" hidden>Réessayer</button>
+      </section>
+    </div>
+  </section>
+
+  <section id="methode" class="methode" aria-labelledby="methode-titre">
+    <h2 id="methode-titre">Comment ça marche</h2>
+    <ol class="etapes">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg><h3>La source officielle</h3><p>Chaque rapport renvoie au site de son organisme : PAM, UNICEF, Nations Unies.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><h3>Quatre questions simples</h3><p>Le résultat, les chiffres, les points d’attention et les conseils, en mots simples.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM8 12.5l2.7 2.7L16 9.8"/></svg><h3>Relue par une personne</h3><p>Une fiche n’est publiée qu’après comparaison avec le rapport, phrase par phrase.</p></li>
+    </ol>
+    <p class="note">Catalogue non exhaustif. Un rapport annuel décrit des activités ; il ne remplace pas une évaluation indépendante. Les thèmes sont attribués par Clair_Eval.</p>
+  </section>
+  <noscript><p>Activez JavaScript pour utiliser les filtres. Vous pouvez aussi consulter les catalogues officiels du <a href="https://www.wfp.org/publications">PAM</a> et de l’<a href="https://www.unicef.org/cotedivoire/recherches-et-rapports">UNICEF</a>.</p></noscript>
+</main>
+<footer class="pied">
+  <p class="pied-marque">Clair_Eval</p>
+  <p>Sources publiques · Sans compte · Sans publicité · Sans suivi</p>
+</footer>
+</body>
+</html>
