@@ -111,3 +111,20 @@ la page officielle de téléchargement est conservée dans chaque notice.
 Une seule fiche est actuellement préparée ; sa disponibilité publique dépend de la
 validation enregistrée. Les neuf autres rapports sont consultables sans fiche simplifiée.
 Ne jamais ajouter un statut « relu » directement au fichier catalogue : il vient de SQLite.
+
+## Vérifier les liens du catalogue
+
+```sh
+python -m scripts.verifier_liens                  # état de chaque lien, rien n'est modifié
+python -m scripts.verifier_liens --mettre-a-jour  # écrit la date du jour dans checked_on
+python -m scripts.verifier_liens --empreinte      # compare le PDF de la fiche à sha256_pdf
+```
+
+Chaque `source_url` et `pdf_url` reçoit un état : bon, cassé (404 ou 410) ou à vérifier à la
+main (site qui bloque les robots, erreur passagère, réseau). Seul un lien cassé rend un code de
+sortie non nul, ce qui permet de lancer la commande dans une tâche planifiée.
+`--mettre-a-jour` ne change `checked_on` que pour les rapports dont tous les liens sont bons ;
+il ne touche jamais au statut d'une fiche. Si `--empreinte` signale un PDF différent, le rapport
+a peut-être été remplacé : relire la fiche avant de la laisser publiée.
+Une pause d'une seconde sépare deux requêtes (`--pause`) ; le client s'annonce sous un nom
+générique, auquel l'équipe peut ajouter une adresse de contact dans `ENTETES`.
