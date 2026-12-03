@@ -151,3 +151,10 @@ def test_single_fiche_database_is_migrated(tmp_path, monkeypatch):
     con.close()
     TestClient(create_app(path))  # un second démarrage ne refait rien
     assert c.get('/api/publication').json()['version'] == 2
+
+
+def test_atelier_offers_the_corpus_draft_to_complete_an_old_version(client):
+    # L'atelier propose le texte, mais rien ne change tant que le relecteur ne l'enregistre pas.
+    d = client.get('/api/atelier?fiche=cantines', headers=AUTH).json()
+    assert d['brouillon_propose'] == FICHES['cantines']['source']['brouillon']
+    assert len(d['versions']) == 1

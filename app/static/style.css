@@ -295,3 +295,9 @@ fieldset input, .confirme input { width: 26px; height: 26px; flex: none; margin:
 .liste-fiches p { margin: 6px 0 0; }
 .liste-fiches .meta { color: var(--gris); font-size: var(--t-petit); }
 .liste-fiches .droits { color: var(--ambre); font-size: var(--t-petit); font-weight: 600; }
+
+/* Écran de décision : pourquoi « Publier » manque, juste au-dessus des boutons. */
+.raisons h2 { margin: 0 0 8px; font-size: var(--t-corps); }
+.raisons ul { margin: 0 0 8px; padding-left: 20px; }
+.raisons li { margin-block: 6px; }
+.raisons button.discret { color: #5d3700; }

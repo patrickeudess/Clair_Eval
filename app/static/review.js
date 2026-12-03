@@ -143,7 +143,28 @@ function debut() {
     retour.push(el('h2', 'L’IA signale des points à vérifier'), points);
   }
   const manquantes = champs.filter(c => !(current.content[c] || '').trim());
-  if (manquantes.length) retour.push(el('p', 'Cette version date d’avant la fiche en six parties. À compléter : ' + manquantes.map(c => PARTIES[c].court.toLowerCase()).join(', ') + '.'));
+  if (manquantes.length) {
+    const noms = manquantes.map(c => '« ' + PARTIES[c].court.toLowerCase() + ' »').join(' et ');
+    const bloc = el('div', '', 'avis');
+    bloc.append(el('p', 'Cette version date d’avant la fiche en six parties : il manque ' + noms + '. Sans elles, la fiche ne peut pas être publiée.'));
+    const propose = donnees.brouillon_propose || {};
+    if (manquantes.every(c => (propose[c] || '').trim())) {
+      bloc.append(el('p', 'Un texte est proposé pour ces parties (brouillon préparé par l’IA). Vous le vérifierez ensuite, comme le reste.'),
+        bouton('Reprendre le texte proposé', async e => {
+          e.target.disabled = true;
+          try {
+            const content = { ...current.content };
+            for (const c of manquantes) content[c] = propose[c];
+            await api('/api/versions/' + current.id + '/corriger', 'POST', { content, correction: 'Parties ' + noms + ' reprises du brouillon proposé, à vérifier.' });
+            nettoyer();
+            await load();
+            aller('debut');
+            message('C’est fait. Vérifiez maintenant les six parties.', true);
+          } catch (err) { message(err.message); e.target.disabled = false; }
+        }, 'secondaire'));
+    } else bloc.append(el('p', 'Écrivez-les pendant la vérification avec « Corriger ce texte ».'));
+    retour.push(bloc);
+  }
   const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
   if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/' + FICHE; actions.append(a); }
   actions.append(lien('Choisir une autre fiche', '/relecture', 'discret'));
@@ -282,22 +303,27 @@ function decision() {
     resume.append(li);
   }
   const contenu = [el('h1', possible ? 'Publier cette fiche ?' : 'La fiche n’est pas prête'), resume];
-  if (nombresFlous) {
-    const p = el('p', 'Un chiffre n’est pas expliqué. ');
-    p.append(bouton('Expliquer le chiffre', () => aller('nombres'), 'discret'));
-    contenu.push(p);
+  if (!possible) {
+    // Les raisons restent à côté des boutons : c'est là que le relecteur cherche pourquoi « Publier » manque.
+    const raisons = el('div', '', 'avis raisons');
+    raisons.append(el('h2', 'Pourquoi vous ne pouvez pas publier'));
+    const liste = el('ul');
+    const raison = (texte, action, faire) => {
+      const li = el('li', texte + ' ');
+      li.append(bouton(action, faire, 'discret'));
+      liste.append(li);
+    };
+    for (const c of vides) raison('La partie « ' + PARTIES[c].court.toLowerCase() + ' » est vide.', 'L’écrire', () => aller(c));
+    for (const c of problemes) if (!vides.includes(c)) raison('« ' + PARTIES[c].court + ' » : vous avez répondu « ' + NOTES.find(n => n[0] === reponse(c).note)[1] + ' ».', 'Corriger le texte', () => aller(c));
+    if (nombresFlous) raison('Un chiffre signalé n’est pas expliqué.', 'Expliquer le chiffre', () => aller('nombres'));
+    raisons.append(liste, el('p', 'Corrigez, puis répondez « Oui, c’est pareil ». Sinon, refusez la fiche : elle restera non publiée.'));
+    contenu.push(raisons);
   }
-  for (const c of vides) {
-    const p = el('p', 'La partie « ' + PARTIES[c].court.toLowerCase() + ' » est vide. ');
-    p.append(bouton('L’écrire', () => aller(c), 'discret'));
-    contenu.push(p);
-  }
-  if (problemes.length) contenu.push(el('p', 'Pour publier, les ' + champs.length + ' réponses doivent être « Oui ». Corrigez le texte, ou refusez la fiche.'));
   const [label, pseudo] = champTexte('pseudo', 'Votre surnom', saisie.pseudo, 'input');
   pseudo.maxLength = 60;
   pseudo.autocomplete = 'off';
   pseudo.oninput = () => { saisie.pseudo = pseudo.value; };
-  const aide = el('p', 'Ne mettez pas votre vrai nom.', 'aide');
+  const aide = el('p', 'Ne mettez pas votre vrai nom. Lettres, chiffres, espaces ou tirets seulement.', 'aide');
   aide.id = 'aide-pseudo';
   pseudo.setAttribute('aria-describedby', aide.id);
   contenu.push(label, aide, pseudo);
@@ -315,7 +341,7 @@ function decision() {
   return [...contenu, bas(...boutons)];
 }
 async function envoyer(choix) {
-  if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { $('#pseudo').focus({ preventScroll: true }); message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.', false, $('label[for=pseudo]')); return; }
+  if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { $('#pseudo').focus({ preventScroll: true }); message('Votre surnom ne peut contenir que des lettres, des chiffres, des espaces ou des tirets (2 caractères minimum). Enlevez par exemple « ? » ou « ! ».', false, $('label[for=pseudo]')); return; }
   if (choix === 'publier' && !saisie.confirme) { $('#confirmed').focus({ preventScroll: true }); message('Cochez la case pour dire que vous avez bien comparé.', false, $('.confirme')); return; }
   const boutons = [...$('#etape').querySelectorAll('button')];
   boutons.forEach(b => { b.disabled = true; });

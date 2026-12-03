@@ -81,13 +81,16 @@ with tempfile.TemporaryDirectory() as tmp:
             button('Suivant').click()
             answer('Oui, c’est pareil','Oui, c’est pareil','Oui, c’est pareil')
             page.get_by_role('heading',name='La fiche n’est pas prête').wait_for()
+            # La raison est écrite à côté des boutons, avec le moyen de corriger.
+            page.locator('.raisons').get_by_text('vous avez répondu',exact=False).wait_for()
+            assert page.locator('.raisons').get_by_role('button',name='Corriger le texte').count()==1
             assert button('Publier la fiche').count()==0
             button('Revoir : Chiffres').click()
             page.get_by_label('Oui, c’est pareil',exact=True).check()
             for _ in range(4): button('Suivant').click()
             page.get_by_role('heading',name='Publier cette fiche ?').wait_for()
             button('Publier la fiche').click()
-            message('Écrivez un surnom')
+            message('Votre surnom ne peut contenir que')
             page.locator('#pseudo').fill('Test automatisé')
             button('Publier la fiche').click()
             message('Cochez la case')
@@ -131,7 +134,7 @@ with tempfile.TemporaryDirectory() as tmp:
             answer(*['Oui, c’est pareil']*6)
             page.get_by_text('Le nombre 25 est dans « Résultat ». On l’attend dans « Chiffres ».').wait_for()
             button('Suivant').click()
-            page.get_by_text('Un chiffre n’est pas expliqué.',exact=False).wait_for()
+            page.locator('.raisons').get_by_text('Un chiffre signalé n’est pas expliqué.',exact=False).wait_for()
             assert button('Publier la fiche').count()==0
             page.locator('#pseudo').fill('Test automatisé')
             button('Refuser la fiche').click()

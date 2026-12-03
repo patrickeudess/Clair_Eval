@@ -319,7 +319,9 @@ def create_app(db_path=None):
         with connection() as con:
             return journal(con, fiche) | {'fiche': fiche, 'published_version': publiee(con, fiche),
                                            'reutilisation': reutilisation(fiche),
-                                           'passages_par_champ': f['source'].get('passages_par_champ')}
+                                           'passages_par_champ': f['source'].get('passages_par_champ'),
+                                           # Pour compléter une ancienne version : le relecteur décide de le reprendre.
+                                           'brouillon_propose': f['source']['brouillon']}
 
     @app.post('/api/versions/{vid}/corriger', dependencies=[Depends(auth)])
     def edit(vid: int, body: Edit):
