@@ -29,3 +29,12 @@ def test_status_follows_real_publication(tmp_path,monkeypatch):
     reports=c.get('/api/catalogue').json()['reports']
     assert [r['id'] for r in reports if r['summary_status']=='available']==['cantines-2025']
     assert 'content' not in c.get('/api/rapports/cantines-2025').json()
+
+
+def test_catalogue_keeps_accents(tmp_path):
+    # Sous Windows, une lecture sans encodage explicite transforme « é » en « Ã© ».
+    c=TestClient(create_app(tmp_path/'accents.sqlite'))
+    reports=c.get('/api/catalogue').json()['reports']
+    texts=[r['title'] for r in reports]+[r['year_note'] for r in reports]
+    assert not any('Ã' in t or 'â€' in t for t in texts)
+    assert 'évaluation' in c.get('/api/rapports/cantines-2025').json()['title']

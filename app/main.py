@@ -155,7 +155,7 @@ def create_app(db_path=None):
         return FileResponse(ROOT / 'app/static/index.html')
 
     def catalogue_data():
-        reports = json.loads((ROOT / 'corpus/catalogue.json').read_text())
+        reports = json.loads((ROOT / 'corpus/catalogue.json').read_text(encoding='utf-8'))
         with connection() as con:
             pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
         for report in reports:
