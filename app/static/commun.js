@@ -5,6 +5,14 @@ const CHAMPS = {
   limites: { court: 'Attention', question: 'À quoi faut-il faire attention ?' },
   recommandations: { court: 'Conseils', question: 'Que conseillent les évaluateurs ?' },
 };
+// Parties ajoutées par le prompt v2 (annexe 10) : repliées sous les quatre questions.
+const COMPLEMENTS = {
+  contexte: { court: 'Programme', question: 'De quel programme s’agit-il ?' },
+  contact: { court: 'Responsables', question: 'Qui est responsable ?' },
+};
+const PARTIES = { ...CHAMPS, ...COMPLEMENTS };
+// Ordre de relecture : celui de la fiche décrite par l'annexe 10.
+const ORDRE = ['resultat', 'contexte', 'chiffres', 'limites', 'recommandations', 'contact'];
 const DESSINS = {
   resultat: 'M6 3h9l4 4v14H6zM9.5 11h6M9.5 15.5h6',
   chiffres: 'M5 20v-7M12 20V4M19 20v-11',

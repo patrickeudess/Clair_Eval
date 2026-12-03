@@ -79,3 +79,24 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
 - Le bouton est placé sous les actions de relecture, séparé par un trait, pour éviter un geste
   involontaire. Il reste visible quand une correction attend d’être relue, puisque c’est
   l’ancienne version qui est en ligne.
+
+## Prompt v2 et fiche en six parties (décembre 2026)
+
+- Le prompt de génération devient le texte de l’annexe 10 (`prompts/simplification_v2.txt`),
+  complété par un format JSON. La v1 est conservée. Différence notable : la v1 ajoutait une
+  fréquence naturelle à chaque pourcentage ; la v2 garde le pourcentage exact et n’ajoute une
+  fréquence que si elle est utile et vérifiable.
+- La fiche passe de quatre à six parties : résultat, programme, chiffres, limites, conseils,
+  responsables. Les quatre questions restent en tête de la fiche publique ; « De quel programme
+  s’agit-il ? » et « Qui est responsable ? » sont repliées dessous. Émetteur, date, référence et
+  lien viennent des métadonnées, jamais du modèle.
+- Le relecteur répond à six questions. Une version à quatre parties (créée avant ce changement)
+  ne peut pas être publiée tant que les deux parties manquantes ne sont pas écrites.
+- Le tableau de traçabilité et les ambiguïtés signalées par l’IA s’affichent dans l’atelier, avec
+  la mention « à vérifier comme le reste ». Une génération qui cite un passage inexistant est rejetée.
+- Le brouillon initial a été complété hors application (programme et responsables) à partir des
+  trois passages. Les passages ne donnent ni l’objectif, ni le public, ni de contact : la fiche le
+  dit (« passages retenus ») plutôt que d’affirmer que le rapport entier ne le précise pas.
+- Pas encore testé avec un vrai modèle : la génération est vérifiée avec un fournisseur simulé.
+  La grille de relecture reste celle du prototype ; l’alignement sur la grille de l’annexe 3 attend
+  ce document.

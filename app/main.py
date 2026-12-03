@@ -22,7 +22,8 @@ from app.nombres import numbers
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / '.env')
-FIELDS = ('resultat', 'chiffres', 'limites', 'recommandations')
+# Les six parties de la fiche (annexe 10). Les versions plus anciennes n'en ont que quatre.
+FIELDS = ('resultat', 'contexte', 'chiffres', 'limites', 'recommandations', 'contact')
 CHECK_VERSION = 2
 
 def open_prototype():
@@ -57,6 +58,35 @@ class Content(BaseModel):
     chiffres: str = Field(min_length=5, max_length=5000)
     limites: str = Field(min_length=5, max_length=5000)
     recommandations: str = Field(min_length=5, max_length=5000)
+    # Vides seulement dans les versions antérieures au prompt v2 : la publication les exige.
+    contexte: str = Field(default='', max_length=5000)
+    contact: str = Field(default='', max_length=5000)
+
+class FicheIA(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    resultat: str = Field(min_length=10, max_length=5000)
+    contexte: str = Field(min_length=5, max_length=5000)
+    chiffres: str = Field(min_length=5, max_length=5000)
+    limites: str = Field(min_length=5, max_length=5000)
+    recommandations: str = Field(min_length=5, max_length=5000)
+    contact: str = Field(min_length=5, max_length=5000)
+
+class LigneTrace(BaseModel):
+    element: str
+    passage: str
+    reformulation: str
+    a_verifier: str = ''
+
+class Generation(BaseModel):
+    """Réponse attendue du prompt v2 : la fiche et, à part, la traçabilité pour le relecteur."""
+    statut: str
+    fiche: FicheIA
+    reperes: dict[Literal[FIELDS], list[str]]
+    tracabilite: list[LigneTrace] = Field(min_length=1)
+    ambiguites: list[str] = []
+
+def parties_manquantes(content):
+    return [f for f in FIELDS if len((content.get(f) or '').strip()) < 5]
 
 class Edit(BaseModel):
     content: Content
@@ -82,7 +112,9 @@ def create_app(db_path=None):
     path = Path(db_path or os.getenv('DATABASE_PATH', ROOT / 'data/clair_eval.sqlite'))
     path.parent.mkdir(parents=True, exist_ok=True)
     source = json.loads((ROOT / 'corpus/pam-2025.json').read_text(encoding='utf-8'))
-    prompt = (ROOT / 'prompts/simplification_v1.txt').read_text(encoding='utf-8')
+    prompt = (ROOT / 'prompts/simplification_v2.txt').read_text(encoding='utf-8')
+    catalogue_entry = next((r for r in json.loads((ROOT / 'corpus/catalogue.json').read_text(encoding='utf-8'))
+                            if r.get('summary_key') == 'cantines'), {})
 
     @contextmanager
     def connection():
@@ -107,7 +139,8 @@ def create_app(db_path=None):
         if not con.execute('SELECT id FROM versions LIMIT 1').fetchone():
             content = source['brouillon']
             con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)',
-                (now(), 'brouillon préparé avec Codex — sans appel API', prompt, json.dumps(content, ensure_ascii=False),
+                (now(), 'brouillon préparé hors application avec des outils d’IA (Codex, puis Claude) — sans appel API',
+                 'Aucun prompt enregistré : brouillon rédigé hors application, sans appel API.', json.dumps(content, ensure_ascii=False),
                  json.dumps(content, ensure_ascii=False), 'Proposition initiale, non relue.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))
 
     def auth(authorization: str = Header(default='')):
@@ -202,6 +235,7 @@ def create_app(db_path=None):
             reference = control_source(v['source'])
             return {'published': True, 'version': v['id'], 'content': v['content'],
                     'source': {k: reference[k] for k in ('title', 'url', 'period', 'references')} | {
+                        'report_date': reference.get('report_date'), 'emetteur': catalogue_entry.get('organisation'),
                         'passages': [{k: p[k] for k in ('id', 'page_pdf', 'section', 'text')} for p in reference['passages']],
                         'passages_par_champ': reference.get('passages_par_champ')},
                     'mention': 'relue par une personne'}
@@ -240,6 +274,8 @@ def create_app(db_path=None):
             if vid != con.execute('SELECT MAX(id) FROM versions').fetchone()[0]:
                 raise HTTPException(409, 'Relisez la dernière version.')
             if body.decision == 'publier':
+                if parties_manquantes(v['content']):
+                    raise HTTPException(422, 'Publication bloquée : la fiche doit avoir ses six parties. Complétez : ' + ', '.join(parties_manquantes(v['content'])) + '.')
                 if body.erreurs_graves or min(body.chiffres, body.constats, body.recommandations) < 2 or not body.confirmation_sources:
                     raise HTTPException(422, 'Publication bloquée : sources confirmées, trois notes de 2 et aucune erreur grave requises.')
                 if has_anomaly(v['checks']) and len(body.justification_nombres.strip()) < 20:
@@ -260,6 +296,16 @@ def create_app(db_path=None):
             con.execute('INSERT INTO retraits VALUES(NULL,?,?,?)', (pub[0], now(), body.model_dump_json()))
             return {'retiree': pub[0]}
 
+    def demande():
+        # Informations de l'opérateur (annexe 10) : jamais les questions ni les réponses du test d'évaluation.
+        return {'document': {'titre': source['title'], 'emetteur': catalogue_entry.get('organisation'),
+                             'date': source.get('report_date'), 'reference': source['references'],
+                             'lien': source['url'], 'empreinte_sha256': source.get('sha256_pdf')},
+                'public': 'Citoyens de Côte d’Ivoire non spécialistes des évaluations',
+                'langue': 'français', 'support': 'page web lue surtout sur téléphone',
+                'longueur': 'quelques phrases courtes par partie', 'glossaire': [],
+                'passages': [{k: p[k] for k in ('id', 'section', 'page_pdf', 'page_imprimee', 'text')} for p in source['passages']]}
+
     @app.post('/api/generer', dependencies=[Depends(auth)])
     async def generate():
         key, model = os.getenv('LLM_API_KEY'), os.getenv('LLM_MODEL')
@@ -269,13 +315,18 @@ def create_app(db_path=None):
             async with httpx.AsyncClient(timeout=30) as client:
                 response = await client.post(os.getenv('LLM_BASE_URL', 'https://api.openai.com/v1').rstrip('/') + '/chat/completions',
                     headers={'Authorization': 'Bearer ' + key}, json={'model': model, 'store': False,
-                    'messages': [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': json.dumps(source['passages'], ensure_ascii=False)}],
+                    'messages': [{'role': 'system', 'content': prompt}, {'role': 'user', 'content': json.dumps(demande(), ensure_ascii=False)}],
                     'response_format': {'type': 'json_object'}})
                 response.raise_for_status()
                 raw = response.json()['choices'][0]['message']['content']
-                content = Content.model_validate_json(raw).model_dump()
+                sortie = Generation.model_validate_json(raw)
+                content = sortie.fiche.model_dump()
         except (httpx.HTTPError, ValueError, KeyError, IndexError):
             raise HTTPException(502, 'La génération a échoué ou son format est invalide. Aucun brouillon ajouté.')
+        connus = {p['id'] for p in source['passages']}
+        inventes = sorted({i for ids in sortie.reperes.values() for i in ids} - connus)
+        if inventes:
+            raise HTTPException(502, 'La génération cite des passages qui n’existent pas (' + ', '.join(inventes) + '). Aucun brouillon ajouté.')
         with connection() as con:
             cur = con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)', (now(), model, prompt, raw,
                 json.dumps(content, ensure_ascii=False), 'Nouvelle proposition API, à relire.', json.dumps(source, ensure_ascii=False), json.dumps(check(source, content))))

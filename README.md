@@ -49,7 +49,14 @@ La fiche n'est pas une communication officielle du PAM.
 Configurer `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` pour un fournisseur compatible
 Chat Completions et JSON Object. Le bouton appelle réellement l'API ; sans configuration,
 il signale explicitement l'indisponibilité et le brouillon demeure utilisable.
-Le prompt versionné est dans `prompts/`. La réponse brute est sauvegardée sans écrasement.
+Le prompt utilisé est `prompts/simplification_v2.txt` : le texte de l'annexe 10 du mémoire, suivi du
+format JSON exigé par l'application (la v1 reste dans `prompts/` pour la traçabilité). Le modèle reçoit
+les passages, leurs repères et les informations de l'opérateur (public, langue, support, longueur) ;
+jamais les questions ni les réponses du test d'évaluation. Il doit rendre la fiche en six parties
+(résultat, programme, chiffres, limites, conseils, responsables), les passages qui justifient chaque
+partie, un tableau de traçabilité et la liste des ambiguïtés. Une réponse mal formée, sans tableau de
+traçabilité ou citant un passage inexistant est rejetée : aucun brouillon n'est ajouté.
+La réponse brute est sauvegardée sans écrasement ; le tableau et les ambiguïtés s'affichent dans l'atelier.
 `store:false` est envoyé. Ce paramètre ne garantit pas à lui seul l'absence d'entraînement
 ni la rétention zéro : vérifier le contrat du fournisseur et ses paramètres de confidentialité.
 Seuls les passages publics sont envoyés, pas le pseudonyme ni les corrections.
@@ -74,7 +81,8 @@ Le test navigateur `scripts/verifier_interface.py` utilise une base temporaire s
 Playwright et Chromium installé ; il vérifie aussi le mobile à 390 px.
 
 Couverture : brouillons privés, authentification, nombres modifiés, blocages de publication,
-corrections et nouvelle validation, historique, refus, retrait d'une fiche publiée, exports,
+corrections et nouvelle validation, historique, refus, retrait d'une fiche publiée, génération
+v2 simulée (format, traçabilité, passages inventés), fiche incomplète bloquée, exports,
 indisponibilité API, score SUS.
 Aucun module de questions-réponses n'est livré ici : le test « hors corpus » sera ajouté avec ce module.
 
