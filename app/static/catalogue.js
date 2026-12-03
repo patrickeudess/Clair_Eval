@@ -10,10 +10,10 @@ function updateURL(){const q=new URLSearchParams();if($('#query').value.trim())q
 function render(){
  const words=normalize($('#query').value).trim().split(/\s+/).filter(Boolean);
  let found=reports.filter(r=>{
-  const text=normalize([r.title,r.description,r.organisation,...r.categories,...r.zones,r.type,r.period].join(' '));
+  const text=normalize([r.title,r.project || '',r.description,r.organisation,...r.categories,...r.zones,r.type,r.period].join(' '));
   return words.every(w=>text.includes(w))&&(!category||r.categories.includes(category))&&(!$('#organisation').value||r.organisation===$('#organisation').value)&&(!$('#year').value||String(r.year)===$('#year').value)&&(!$('#type').value||r.type===$('#type').value)&&(!$('#zone').value||r.zones.includes($('#zone').value))&&(!$('#status').value||r.summary_status===$('#status').value);
  });
- const sort=$('#sort').value;found.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'fr'):sort==='oldest'?a.year-b.year:b.year-a.year);
+ const sort=$('#sort').value;found.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'fr'):sort==='oldest'?String(a.year).localeCompare(String(b.year)):String(b.year).localeCompare(String(a.year)));
  $('#result-count').textContent=found.length+' rapport'+(found.length>1?'s':'')+' sur '+reports.length;$('#results').replaceChildren();
  for(const report of found){const card=el('article','','report-card');const top=el('div','','report-top');top.append(el('span',report.categories[0],'tag'),el('span',report.type+' · '+report.year,'report-meta'));const title=el('h2','');title.append(link(report.title,'/rapports/'+report.id));const bottom=el('div','','report-bottom');bottom.append(el('span',statuses[report.summary_status],'status-label '+report.summary_status),link('Consulter le rapport','/rapports/'+report.id));card.append(top,title,el('p',report.organisation+' · '+report.language,'report-meta'),el('p',report.description,'description'),bottom);$('#results').append(card);}
  if(!found.length){const empty=el('div','','empty-results');empty.append(el('h2','Aucun rapport ne correspond'),el('p','Essayez un autre mot-clé ou retirez certains filtres.'));const reset=el('button','Effacer les filtres','secondary');reset.onclick=resetFilters;empty.append(reset);$('#results').append(empty);}

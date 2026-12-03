@@ -1,75 +1,51 @@
 const zone = document.querySelector('#publication'), titre = document.querySelector('#titre'), intro = document.querySelector('#intro');
-
+const reportId = location.pathname.split('/').filter(Boolean).pop();
 function afficher(data) {
-  // « Sujet : précision » devient un titre court et une ligne dessous.
-  const [sujet, ...precision] = data.source.title.split(/\s:\s/);
-  titre.textContent = sujet;
-  if (precision.length) {
-    const p = precision.join(' : ');
-    intro.before(el('p', p.charAt(0).toUpperCase() + p.slice(1), 'sujet'));
-  }
-  intro.textContent = 'Touchez une question. Lisez ou écoutez la réponse.';
-  const cles = Object.keys(CHAMPS), choix = el('nav', '', 'choix'), carte = el('section', '', 'feuille');
-  choix.setAttribute('aria-label', 'Les quatre questions');
-  carte.setAttribute('aria-labelledby', 'question');
-  const boutons = cles.map((cle, i) => {
-    const b = bouton('', () => montrer(i, true));
-    b.append(dessin(cle), el('span', CHAMPS[cle].court));
-    choix.append(b);
-    return b;
+ titre.textContent = data.source.title;
+ intro.textContent = 'Une version en langage simple, relue avant publication. Lisez directement ; les sources restent à votre disposition.';
+ const article = el('article', '', 'feuille');
+ const labels = {resultat: 'L’essentiel', chiffres: 'Les chiffres expliqués', limites: 'Les limites à connaître', recommandations: 'Les recommandations et les responsables'};
+ for (const [field, label] of Object.entries(labels)) {
+  const section = el('section', '', 'rubrique'), heading = el('div', '', 'tete');
+  heading.append(el('h2', label), Voix.bouton(() => [data.content[field]])); section.append(heading);
+  phrases(data.content[field]).forEach((text, index) => {
+   const row = el('div', '', 'phrase-source'); row.append(el('p', text));
+   const refs = data.citations?.[field]?.[index] || [];
+   const source = el('details'); source.append(el('summary', 'Voir la source de cette phrase'));
+   for (const p of data.source.passages.filter(p => refs.includes(p.id))) source.append(passage(p, data.source.url));
+   if (!refs.length) source.append(el('p', 'Référence de cette phrase à compléter. Consultez le rapport original.'));
+   row.append(source); section.append(row);
   });
-
-  function montrer(i, deplacer) {
-    Voix.stop();
-    const cle = cles[i];
-    boutons.forEach((b, j) => j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-    const h = el('h2', CHAMPS[cle].question);
-    h.id = 'question';
-    h.tabIndex = -1;
-    const tete = el('div', '', 'tete');
-    tete.append(h, Voix.bouton(() => [CHAMPS[cle].question, data.content[cle]]));
-    const preuve = el('details');
-    preuve.append(el('summary', 'D’où vient cette information ?'));
-    for (const p of passagesDuChamp(data.source, cle)) preuve.append(passage(p, data.source.url));
-    const bas = el('div', '', 'actions');
-    if (i) bas.append(bouton('Retour', () => montrer(i - 1, true), 'secondaire retour'));
-    if (i < cles.length - 1) bas.append(bouton('Suivant', () => montrer(i + 1, true)));
-    else {
-      const partage = el('a', 'Partager sur WhatsApp', 'bouton');
-      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval — ' + data.source.title + ' : ' + location.origin + '/f/cantines');
-      partage.target = '_blank';
-      partage.rel = 'noopener';
-      bas.append(partage);
-    }
-    carte.replaceChildren(tete, texteAere(data.content[cle]), preuve, bas);
-    if (deplacer) { h.focus({ preventScroll: true }); choix.scrollIntoView({ block: 'start' }); }
-  }
-
-  const notes = el('div', '', 'notes');
-  notes.append(el('p', 'Fiche ' + data.mention + '. Version ' + data.version + '.'),
-    el('p', 'Cette fiche n’est pas un document officiel.'));
-  const details = el('details');
-  details.append(el('summary', 'À propos du rapport'), el('p', data.source.period), el('p', data.source.references));
-  notes.append(details);
-  zone.replaceChildren(choix, carte, notes);
-  montrer(0, false);
+  article.append(section);
+ }
+ const metadata = el('section', '', 'notes'); metadata.append(el('h2', 'Le rapport d’origine'));
+ for (const [label, value] of [['Émetteur', data.source.organisation], ['Date', data.source.report_date], ['Projet', data.source.project], ['Territoire', data.source.locality], ['Période examinée', data.source.period], ['Référence', data.source.references]]) {
+  if (value) metadata.append(el('p', label + ' : ' + value));
+ }
+ const original = el('a', 'Lire le rapport complet', 'bouton secondaire'); original.href = data.source.url; original.target = '_blank'; original.rel = 'noopener';
+ const date = data.reviewed_at ? new Date(data.reviewed_at).toLocaleDateString('fr-FR') : 'date non renseignée';
+ metadata.append(original, el('p', 'Version reformulée, relue le ' + date + '. Version ' + data.version + '.'), el('p', 'Cette reformulation n’est pas une publication officielle de l’émetteur du rapport.'));
+ const sharing = el('section', '', 'feuille'); sharing.append(el('h2', 'Partager cette fiche'));
+ // Partager des rubriques complètes : ne jamais couper une réserve pour raccourcir.
+ const text = [data.source.title, ...Object.entries(labels).map(([k, label]) => label + '\n' + data.content[k]), 'Source : ' + data.source.url, 'Version relue le ' + date + '. Ce texte n’est pas un document officiel.', location.href].join('\n\n');
+ const actions = el('div', '', 'actions'), status = el('p'); status.setAttribute('role', 'status');
+ actions.append(bouton('Copier le texte', async () => {
+  try { await navigator.clipboard.writeText(text); status.textContent = 'Texte copié, avec les limites et la source.'; }
+  catch { status.textContent = 'Copie indisponible. Vous pouvez télécharger le texte.'; }
+ }));
+ actions.append(bouton('Télécharger le texte', () => {
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  const a = el('a'); a.href = url; a.download = 'clair-eval.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }, 'secondaire'));
+ const whatsapp = el('a', 'Partager sur WhatsApp', 'bouton secondaire');
+ whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(data.source.title + '\nVersion en langage simple, avec résultats, limites et sources :\n' + location.href); whatsapp.target = '_blank'; whatsapp.rel = 'noopener'; actions.append(whatsapp);
+ sharing.append(el('p', 'Le texte partagé conserve les chiffres, les limites et les références.'), actions, status);
+ zone.replaceChildren(article, metadata, sharing);
 }
-
 (async () => {
-  try {
-    const r = await fetch('/api/publication');
-    if (!r.ok) throw Error();
-    const data = await r.json();
-    if (data.published) { afficher(data); return; }
-    const vide = el('section', '', 'feuille');
-    vide.append(el('h2', 'La première fiche arrive bientôt'),
-      el('p', 'Elle parlera des cantines scolaires en Côte d’Ivoire.'),
-      el('p', 'Une personne la vérifie avant de la publier.'));
-    zone.replaceChildren(vide);
-  } catch {
-    const erreur = el('section', '', 'feuille');
-    erreur.append(el('h2', 'La fiche ne s’ouvre pas'), el('p', 'Vérifiez votre connexion, puis réessayez.'),
-      bouton('Réessayer', () => location.reload()));
-    zone.replaceChildren(erreur);
-  }
+ try {
+  const r = await fetch('/api/publication?report_id=' + encodeURIComponent(reportId)); if (!r.ok) throw Error(); const data = await r.json();
+  if (data.published) { afficher(data); return; }
+  const vide = el('section', '', 'feuille'); vide.append(el('h2', 'Cette fiche attend sa relecture'), el('p', 'Elle sera accessible après vérification humaine. Consultez les rapports disponibles dans le catalogue.')); zone.replaceChildren(vide);
+ } catch { zone.replaceChildren(el('h2', 'La fiche ne s’ouvre pas'), el('p', 'Vérifiez votre connexion, puis réessayez.'), bouton('Réessayer', () => location.reload())); }
 })();

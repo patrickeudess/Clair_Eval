@@ -28,10 +28,19 @@
     }
   ],
   "passages_par_champ": {
-    "resultat": ["efficacite-12"],
-    "chiffres": ["efficacite-12"],
-    "limites": ["efficacite-12", "durabilite-21"],
-    "recommandations": ["recommandation-1"]
+    "resultat": [
+      "efficacite-12"
+    ],
+    "chiffres": [
+      "efficacite-12"
+    ],
+    "limites": [
+      "efficacite-12",
+      "durabilite-21"
+    ],
+    "recommandations": [
+      "recommandation-1"
+    ]
   },
   "facts": [
     {
@@ -42,7 +51,9 @@
       "population": "écoles visées par la phase 2",
       "acteur": "gouvernement",
       "periode": "à partir de la deuxième année ; constat à mi-parcours",
-      "champs": ["chiffres"],
+      "champs": [
+        "chiffres"
+      ],
       "source": "efficacite-12"
     },
     {
@@ -69,7 +80,11 @@
       "type": "contexte",
       "valeur": 2,
       "unite": "phase du programme",
-      "champs": ["resultat", "chiffres", "limites"],
+      "champs": [
+        "resultat",
+        "chiffres",
+        "limites"
+      ],
       "source": "efficacite-12"
     },
     {
@@ -77,7 +92,10 @@
       "type": "contexte",
       "valeur": 2020,
       "unite": "année de la subvention",
-      "champs": ["chiffres", "limites"],
+      "champs": [
+        "chiffres",
+        "limites"
+      ],
       "source": "durabilite-21"
     },
     {
@@ -85,7 +103,9 @@
       "type": "réserve",
       "valeur": 2026,
       "unite": "année au-delà de laquelle le financement est incertain",
-      "champs": ["limites"],
+      "champs": [
+        "limites"
+      ],
       "source": "durabilite-21"
     },
     {
@@ -99,7 +119,9 @@
       "type": "contexte",
       "valeur": "2e",
       "unite": "année de mise en œuvre à partir de laquelle l’objectif s’appliquait",
-      "champs": ["chiffres"],
+      "champs": [
+        "chiffres"
+      ],
       "source": "efficacite-12"
     }
   ],
@@ -111,5 +133,8 @@
   },
   "sha256_pdf": "47afe8b933b3fee65a94328473362cce65c6936fc60c7c72e871942e2edbed5e",
   "langue": "fr",
-  "retrieved_at": "2026-12-01"
+  "retrieved_at": "2026-12-01",
+  "organisation": "Programme alimentaire mondial (PAM)",
+  "project": "McGovern-Dole, phase 2",
+  "locality": "Côte d’Ivoire"
 }
