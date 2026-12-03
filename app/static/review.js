@@ -14,7 +14,7 @@ const ERREURS = {
   'recommandation inventée': 'Un conseil est inventé',
   'autre erreur grave': 'Une autre erreur grave',
 };
-const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false }; };
+const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false, motif: '' }; };
 nettoyer();
 
 const avis = $('#message');
@@ -79,7 +79,8 @@ function afficher(deplacer = true) {
   $('#progres-barre').max = total;
   $('#progres-barre').value = Math.max(n, 0);
   const zone = $('#etape');
-  zone.replaceChildren(...(etape === 'debut' ? debut() : etape === 'nombres' ? nombres() : etape === 'decision' ? decision() : etape === 'fin' ? fin() : question(etape)));
+  const ecrans = { debut, nombres, decision, fin, retrait, retiree };
+  zone.replaceChildren(...(ecrans[etape] ? ecrans[etape]() : question(etape)));
   if (deplacer) {
     const h = zone.querySelector('h1');
     h.tabIndex = -1;
@@ -104,7 +105,12 @@ function debut() {
   retour.push(liste, el('p', 'Il y a 4 questions, puis votre décision.'));
   const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
   if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/cantines'; actions.append(a); }
-  return [...retour, actions];
+  if (!donnees.published_version) return [...retour, actions];
+  // Une fiche publiée peut toujours être retirée, même pendant qu'une correction attend d'être relue.
+  const alerte = el('div', '', 'retirer');
+  alerte.append(el('p', publiee ? 'Une erreur dans la fiche publiée ?' : 'Une ancienne version de cette fiche est en ligne (version ' + donnees.published_version + ').'),
+    bouton('Retirer la fiche publiée', () => { etape = 'retrait'; afficher(); }, 'secondaire'));
+  return [...retour, actions, alerte];
 }
 
 function question(c) {
@@ -279,6 +285,35 @@ async function envoyer(choix) {
     afficher();
   } catch (err) { message(err.message); boutons.forEach(b => { b.disabled = false; }); }
 }
+function retrait() {
+  const [l1, pseudo] = champTexte('pseudo', 'Votre surnom', saisie.pseudo, 'input');
+  const [l2, motif] = champTexte('motif', 'Pourquoi la retirer ?', saisie.motif);
+  pseudo.maxLength = 60;
+  pseudo.autocomplete = 'off';
+  pseudo.oninput = () => { saisie.pseudo = pseudo.value; };
+  motif.rows = 4;
+  motif.oninput = () => { saisie.motif = motif.value; };
+  const valider = bouton('Retirer la fiche', async () => {
+    if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { pseudo.focus({ preventScroll: true }); message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.', false, l1); return; }
+    if (saisie.motif.trim().length < 20) { motif.focus({ preventScroll: true }); message('Expliquez le problème en une phrase (20 caractères minimum).', false, l2); return; }
+    valider.disabled = true;
+    try {
+      await api('/api/retirer', 'POST', { pseudonyme: saisie.pseudo.trim(), motif: saisie.motif.trim() });
+      saisie.motif = '';
+      await load();
+      etape = 'retiree';
+      afficher();
+    } catch (err) { message(err.message); valider.disabled = false; }
+  });
+  return [el('h1', 'Retirer la fiche publiée ?'),
+    el('p', 'Plus personne ne pourra la lire. Le public verra que la fiche est retirée, avec le lien vers le rapport original.'),
+    el('p', 'Rien n’est effacé : la fiche et vos raisons restent dans le journal. Elle pourra être publiée à nouveau après une nouvelle vérification.'),
+    l1, pseudo, l2, motif, bas(valider, bouton('Annuler', () => aller('debut'), 'secondaire'))];
+}
+function retiree() {
+  return [el('h1', 'C’est fait. La fiche est retirée.'), el('p', 'Le public ne la voit plus. Corrigez-la, puis vérifiez-la à nouveau pour la republier.'),
+    bas(bouton('Revenir au début', () => aller('debut'), 'secondaire'))];
+}
 function fin() {
   const publiee = donnees.published_version === current.id && donnees.reviews[0]?.payload.decision === 'publier';
   const actions = bas();
@@ -309,6 +344,9 @@ function outils() {
       d.append(el('p', p.pseudonyme + ' : ' + (p.decision === 'publier' ? 'publiée' : 'refusée') + ', ' + date(r) + '. Chiffres ' + p.chiffres + '/2, constats ' + p.constats + '/2, conseils ' + p.recommandations + '/2.'));
       if (p.erreurs_graves.length) d.append(el('p', 'Erreurs : ' + p.erreurs_graves.join(', ') + '.'));
       if (p.justification_nombres) d.append(el('p', 'Explication : ' + p.justification_nombres));
+    }
+    for (const r of donnees.retraits.filter(r => r.version_id === v.id)) {
+      d.append(el('p', r.payload.pseudonyme + ' : retirée, ' + date(r) + '. Raison : ' + r.payload.motif));
     }
     return d;
   }));

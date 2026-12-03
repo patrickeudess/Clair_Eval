@@ -67,3 +67,15 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
   recommandations pour les sites à faible débit.
 - À vérifier avec le test d’utilisabilité : compréhension des dessins, lecture à voix haute,
   usage des filtres sur téléphone.
+
+## Retrait d’une fiche publiée (décembre 2026)
+
+- Première correction issue de la consigne de consolidation : une fiche publiée qui contient une
+  erreur doit pouvoir être retirée tout de suite, sans attendre qu’une correction soit relue.
+- Le retrait exige une raison (20 caractères minimum) et un surnom. Il est enregistré dans une
+  table à part ; aucune version ni relecture n’est supprimée.
+- Le public voit que la fiche est retirée, à quelle date, et garde l’accès au rapport original.
+  La raison reste interne : elle peut citer une erreur qu’on ne veut pas diffuser.
+- Le bouton est placé sous les actions de relecture, séparé par un trait, pour éviter un geste
+  involontaire. Il reste visible quand une correction attend d’être relue, puisque c’est
+  l’ancienne version qui est en ligne.
