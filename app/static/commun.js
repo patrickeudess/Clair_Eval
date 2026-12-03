@@ -12,6 +12,12 @@ const DESSINS = {
   recommandations: 'M4 5h16v11h-9l-5 4v-4H4z',
   ecouter: 'M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',
   arreter: 'M6 6h12v12H6z',
+  relue: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12.5l2.7 2.7L16 9.8',
+  attente: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7.5V12l3 2',
+  absente: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12h8',
+  source: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  retour: 'M19 12H5M11 6l-6 6 6 6',
+  filtres: 'M4 6h16M7 12h10M10 18h4',
 };
 
 function el(tag, text, cls) {
@@ -34,6 +40,31 @@ function bouton(text, action, cls) {
   b.onclick = action;
   return b;
 }
+function lien(text, href, cls, externe = false) {
+  const a = el('a', text, cls);
+  a.href = href;
+  if (externe) { a.target = '_blank'; a.rel = 'noopener'; }
+  return a;
+}
+// Un dessin suivi de son mot : jamais une icône seule.
+function avecDessin(noeud, nom, text) {
+  noeud.replaceChildren(dessin(nom), el('span', text));
+  return noeud;
+}
+// « 2026-12-01 » devient « 1er décembre 2026 ».
+function dateFr(iso) {
+  const [a, m, j] = iso.split('-').map(Number);
+  const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  return (j === 1 ? '1er' : j) + ' ' + mois[m - 1] + ' ' + a;
+}
+// Typographie française : espace insécable avant « : ; ? ! », pour ne jamais commencer une ligne par eux.
+function fr(text) { return String(text).replace(/ ([:;?!])/g, ' $1'); }
+// Ce que chaque statut de fiche dit au lecteur.
+const STATUTS = {
+  available: { dessin: 'relue', court: 'Fiche simple disponible' },
+  pending: { dessin: 'attente', court: 'Fiche simple en relecture' },
+  unavailable: { dessin: 'absente', court: 'Pas encore de fiche simple' },
+};
 function phrases(text) {
   return text.trim().split(/(?<=[.!?])\s+/);
 }

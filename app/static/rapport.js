@@ -1,3 +1,60 @@
-function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
-function link(text,url,cls,external=false){const a=el('a',text,cls);a.href=url;if(external){a.target='_blank';a.rel='noopener';}return a;}
-(async()=>{const target=document.querySelector('#detail');try{const id=location.pathname.split('/').filter(Boolean).pop();const response=await fetch('/api/rapports/'+encodeURIComponent(id));if(!response.ok)throw Error();const r=await response.json();document.title=r.title+' — Clair_Eval';target.replaceChildren();const heading=el('section','','report-heading');heading.append(el('span',r.type+' · '+r.organisation,'eyebrow'),el('h1',r.title),el('p',r.categories.join(' · '),'muted'));const columns=el('div','','report-columns');const body=el('section','','card');body.append(el('h2','À propos du document'),el('p',r.description));const facts=el('dl','','report-facts');for(const [label,text] of [['Organisme',r.organisation],['Année de référence',r.year+' — '+r.year_note],['Période étudiée',r.period],['Zone couverte',r.zones.join(', ')],['Langue',r.language],['Référence vérifiée le','1er décembre 2026']]){const group=el('div','');group.append(el('dt',label),el('dd',text));facts.append(group);}body.append(facts);const actions=el('div','','report-actions');actions.append(link('Consulter la source officielle',r.source_url,'button',true));if(r.pdf_url)actions.append(link(r.id==='strategie-pam-2025'?'Ouvrir le rapport succinct (PDF)':'Ouvrir le document (PDF)',r.pdf_url,'button secondary',true));body.append(actions,el('p','Les liens ouvrent le site de l’organisme. Le téléchargement peut être proposé par votre navigateur.','report-notice'));if(r.type==='Rapport annuel')body.append(el('p','Ce bilan décrit les activités de l’organisme. Il ne constitue pas une évaluation indépendante de leurs effets.','notice'));const side=el('aside','','card report-side');side.append(el('span','Comprendre les résultats','eyebrow'),el('h2','La fiche en langage simple'));if(r.summary_status==='available'){side.append(el('p','Cette fiche a été relue. Elle distingue les résultats, les chiffres, les limites et les recommandations.'),link('Lire la fiche simplifiée','/f/cantines','button'));}else if(r.summary_status==='pending'){side.append(el('span','En cours de relecture','tag orange'),el('p','Une proposition est préparée. Elle sera accessible ici après validation.'),link('Accéder à la relecture','/relecture','button secondary'));}else{side.append(el('span','Non disponible','tag'),el('p','Aucune fiche simplifiée n’est encore publiée pour ce rapport. Le document original reste accessible.'));}side.append(el('p','La présentation documentaire ci-contre n’est pas une synthèse des résultats.','report-notice'));columns.append(body,side);target.append(heading,columns);}catch{target.replaceChildren(el('h1','Rapport indisponible'),el('p','La notice ne peut pas être chargée. Réessayez depuis le catalogue.'),link('Revenir au catalogue','/','button'));}})();
+// Notice d'un rapport : la question « puis-je lire une version simple ? » d'abord, puis la provenance.
+function panneauFiche(r) {
+  const statut = STATUTS[r.summary_status];
+  const side = el('aside', '', 'fiche-etat ' + r.summary_status);
+  side.setAttribute('aria-labelledby', 'fiche-titre');
+  const h = el('h2', 'La fiche en mots simples');
+  h.id = 'fiche-titre';
+  side.append(h, avecDessin(el('p', '', 'statut ' + r.summary_status), statut.dessin, statut.court));
+  if (r.summary_status === 'available') {
+    side.append(el('p', 'Le résultat, les chiffres, les points d’attention et les conseils. Relue par une personne.'),
+      lien('Lire la fiche', '/f/' + r.summary_key, 'bouton'));
+  } else if (r.summary_status === 'pending') {
+    side.append(el('p', 'Une proposition est prête. Elle sera publiée ici après sa relecture.'),
+      lien('Vous êtes relecteur ? Vérifier la fiche', '/relecture', 'discret'));
+  } else {
+    side.append(el('p', 'Aucune fiche simplifiée n’est encore publiée pour ce rapport. Le document original reste accessible.'));
+  }
+  return side;
+}
+
+(async () => {
+  const target = document.querySelector('#detail');
+  try {
+    const id = location.pathname.split('/').filter(Boolean).pop();
+    const response = await fetch('/api/rapports/' + encodeURIComponent(id));
+    if (!response.ok) throw Error();
+    const r = await response.json();
+    document.title = r.title + ' — Clair_Eval';
+
+    const tete = el('div', '', 'notice-tete');
+    tete.append(el('h1', fr(r.title)),
+      el('p', r.organisation + ' · ' + r.type + ' · ' + r.year + ' · ' + r.categories.join(', '), 'themes-ligne'));
+
+    const corps = el('section', '', 'notice-corps');
+    corps.setAttribute('aria-labelledby', 'apropos');
+    const h = el('h2', 'À propos du document');
+    h.id = 'apropos';
+    const infos = el('dl', '', 'infos');
+    for (const [label, text] of [['Organisme', r.organisation], ['Année', r.year + ' — ' + r.year_note], ['Période étudiée', r.period],
+      ['Régions', r.zones.join(', ')], ['Langue du document', r.language], ['Lien vérifié le', dateFr(r.checked_on)]]) {
+      const ligne = el('div');
+      ligne.append(el('dt', label), el('dd', text));
+      infos.append(ligne);
+    }
+    const actions = el('div', '', 'actions');
+    actions.append(avecDessin(lien('', r.source_url, 'bouton', true), 'source', 'Consulter la source officielle'));
+    if (r.pdf_url) actions.append(avecDessin(lien('', r.pdf_url, 'bouton secondaire', true), 'source',
+      r.id === 'strategie-pam-2025' ? 'Ouvrir le rapport succinct (PDF)' : 'Ouvrir le document (PDF)'));
+    corps.append(h, el('p', r.description, 'chapeau'), infos, actions,
+      el('p', 'Les liens ouvrent le site de l’organisme. Cette présentation décrit le sujet du rapport, pas ses résultats.', 'note'));
+    if (r.type === 'Rapport annuel') corps.append(el('p', 'Ce bilan décrit les activités de l’organisme. Il ne constitue pas une évaluation indépendante de leurs effets.', 'avis'));
+
+    const colonnes = el('div', '', 'notice');
+    colonnes.append(panneauFiche(r), corps);
+    target.replaceChildren(tete, colonnes);
+  } catch {
+    target.replaceChildren(el('h1', 'Rapport indisponible'), el('p', 'La notice ne peut pas être chargée. Réessayez depuis le catalogue.'),
+      lien('Revenir au catalogue', '/', 'bouton'));
+  }
+})();

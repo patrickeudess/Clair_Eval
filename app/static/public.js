@@ -8,6 +8,11 @@ function afficher(data) {
     const p = precision.join(' : ');
     intro.before(el('p', p.charAt(0).toUpperCase() + p.slice(1), 'sujet'));
   }
+  // Le tampon de confiance : relue par une personne, avec le rapport d'origine à portée de main.
+  const tampon = el('div', '', 'tampon');
+  tampon.append(avecDessin(el('p', '', 'statut available'), 'relue', 'Relue par une personne'),
+    avecDessin(lien('', data.source.url, 'discret', true), 'source', 'Rapport original'));
+  intro.before(tampon);
   intro.textContent = 'Touchez une question. Lisez ou écoutez la réponse.';
   const cles = Object.keys(CHAMPS), choix = el('nav', '', 'choix'), carte = el('section', '', 'feuille');
   choix.setAttribute('aria-label', 'Les quatre questions');
@@ -42,7 +47,11 @@ function afficher(data) {
       bas.append(partage);
     }
     carte.replaceChildren(tete, texteAere(data.content[cle]), preuve, bas);
-    if (deplacer) { h.focus({ preventScroll: true }); choix.scrollIntoView({ block: 'start' }); }
+    if (deplacer) {
+      h.focus({ preventScroll: true });
+      // Les onglets restent collés en haut : placer la carte juste en dessous, jamais derrière eux.
+      window.scrollTo({ top: carte.getBoundingClientRect().top + window.scrollY - choix.offsetHeight - 8 });
+    }
   }
 
   const notes = el('div', '', 'notes');

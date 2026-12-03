@@ -48,3 +48,22 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
 - Les outils avancés (exports, faits, versions) sont regroupés dans « Plus d’options ».
 - Les passages liés à chaque champ sont un choix éditorial à valider par les relecteurs.
 - Cette simplicité reste à vérifier avec des personnes peu à l’aise avec l’écrit.
+
+## Refonte de l’interface (décembre 2026)
+
+- Une seule feuille de style (`style.css`) et un même en-tête pour le catalogue, les notices,
+  la fiche et l’atelier ; les deux anciennes feuilles du catalogue sont supprimées.
+- Polices du système, aucune ressource externe : la page reste légère en 3G et respecte la CSP.
+- Catalogue pensé pour le téléphone : recherche en tête, thèmes sur une ligne, filtres repliables ;
+  le premier rapport apparaît sur le premier écran (il fallait auparavant défiler deux écrans).
+- Chaque statut de fiche associe un dessin et un mot (disponible, en relecture, pas encore).
+- Notice : la question « existe-t-il une fiche simple ? » vient d’abord ; les informations suivent
+  sous forme de liste. La date de vérification vient du catalogue (elle était écrite en dur).
+- Fiche : tampon « Relue par une personne » et lien vers le rapport original dès le haut ; les
+  quatre questions restent visibles pendant la lecture.
+- Sources d’inspiration : travaux sur les interfaces pour personnes peu lettrées (texte, dessin
+  et voix ensemble), FALC, composants GOV.UK (résumé en liste, détails repliables), J-PAL Policy
+  Insights et Africa Check (conclusion d’abord, preuves ensuite, relecture avant publication),
+  recommandations pour les sites à faible débit.
+- À vérifier avec le test d’utilisabilité : compréhension des dessins, lecture à voix haute,
+  usage des filtres sur téléphone.
