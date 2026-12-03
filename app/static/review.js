@@ -126,13 +126,15 @@ function question(c) {
   const fiche = el('section', '', 'bloc'), rapport = el('section', '', 'bloc rapport');
   const source = passagesDuChamp(current.source, c), autres = current.source.passages.filter(p => !source.includes(p));
   const tete1 = el('div', '', 'tete'), tete2 = el('div', '', 'tete');
-  tete1.append(el('h2', 'La fiche : ' + PARTIES[c].court.toLowerCase()), Voix.bouton(() => [current.content[c] || '']));
+  const vide = !(current.content[c] || '').trim();
+  tete1.append(el('h2', 'La fiche : ' + PARTIES[c].court.toLowerCase()));
+  if (!vide) tete1.append(Voix.bouton(() => [current.content[c]]));
   tete2.append(el('h2', 'Le rapport'), Voix.bouton(() => source.map(p => p.text)));
   fiche.append(tete1);
   if (enCorrection) fiche.append(correction(c));
   else {
     const t = el('div', '', 'texte');
-    if (!(current.content[c] || '').trim()) t.append(el('p', 'Cette partie manque. Touchez « Corriger ce texte » pour l’écrire.'));
+    if (vide) t.append(el('p', 'Cette partie manque. Touchez « Corriger ce texte » pour l’écrire.'));
     else for (const p of phrases(current.content[c])) t.append(el('p', p));
     fiche.append(t, bouton('Corriger ce texte', () => { Voix.stop(); enCorrection = true; afficher(false); $('#nouveau-texte').focus(); }, 'discret'));
   }
@@ -234,8 +236,10 @@ function decision() {
     return [el('h1', 'Presque fini'), p, bas(bouton('Répondre', () => aller(manque)))];
   }
   const problemes = champs.filter(c => reponse(c).note < 2);
+  // Une partie vide ne peut pas être publiée, même si le relecteur a répondu « pareil ».
+  const vides = champs.filter(c => !(current.content[c] || '').trim());
   const nombresFlous = anomalies().length && saisie.justification.trim().length < 20;
-  const possible = !problemes.length && !nombresFlous;
+  const possible = !problemes.length && !nombresFlous && !vides.length;
   const resume = el('ul', '', 'resume');
   for (const c of champs) {
     const li = el('li'), [, texte, cls] = NOTES.find(n => n[0] === reponse(c).note);
@@ -247,6 +251,11 @@ function decision() {
   if (nombresFlous) {
     const p = el('p', 'Un chiffre n’est pas expliqué. ');
     p.append(bouton('Expliquer le chiffre', () => aller('nombres'), 'discret'));
+    contenu.push(p);
+  }
+  for (const c of vides) {
+    const p = el('p', 'La partie « ' + PARTIES[c].court.toLowerCase() + ' » est vide. ');
+    p.append(bouton('L’écrire', () => aller(c), 'discret'));
     contenu.push(p);
   }
   if (problemes.length) contenu.push(el('p', 'Pour publier, les ' + champs.length + ' réponses doivent être « Oui ». Corrigez le texte, ou refusez la fiche.'));

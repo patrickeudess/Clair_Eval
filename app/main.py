@@ -85,6 +85,9 @@ class Generation(BaseModel):
     tracabilite: list[LigneTrace] = Field(min_length=1)
     ambiguites: list[str] = []
 
+NOMS = {'resultat': 'résultat', 'contexte': 'programme', 'chiffres': 'chiffres', 'limites': 'attention',
+        'recommandations': 'conseils', 'contact': 'responsables'}
+
 def parties_manquantes(content):
     return [f for f in FIELDS if len((content.get(f) or '').strip()) < 5]
 
@@ -274,8 +277,8 @@ def create_app(db_path=None):
             if vid != con.execute('SELECT MAX(id) FROM versions').fetchone()[0]:
                 raise HTTPException(409, 'Relisez la dernière version.')
             if body.decision == 'publier':
-                if parties_manquantes(v['content']):
-                    raise HTTPException(422, 'Publication bloquée : la fiche doit avoir ses six parties. Complétez : ' + ', '.join(parties_manquantes(v['content'])) + '.')
+                if manquantes := parties_manquantes(v['content']):
+                    raise HTTPException(422, 'Publication bloquée : la fiche doit avoir ses six parties. Complétez : ' + ', '.join(NOMS[f] for f in manquantes) + '.')
                 if body.erreurs_graves or min(body.chiffres, body.constats, body.recommandations) < 2 or not body.confirmation_sources:
                     raise HTTPException(422, 'Publication bloquée : sources confirmées, trois notes de 2 et aucune erreur grave requises.')
                 if has_anomaly(v['checks']) and len(body.justification_nombres.strip()) < 20:

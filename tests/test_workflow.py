@@ -275,7 +275,7 @@ def test_old_four_part_version_cannot_be_published(tmp_path,monkeypatch):
     con.commit(); con.close()
     c=TestClient(create_app(path))
     r=c.post('/api/versions/1/relire',json=review())
-    assert r.status_code==422 and 'contexte, contact' in r.json()['detail']
+    assert r.status_code==422 and 'programme, responsables' in r.json()['detail']
     content['contexte']='Le rapport évalue la phase 2 du programme McGovern-Dole.'
     content['contact']='Contact non précisé dans le rapport'
     assert c.post('/api/versions/1/corriger',json={'content':content,'correction':'Ajout des deux parties manquantes.'}).status_code==200
