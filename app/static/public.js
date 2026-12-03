@@ -47,7 +47,11 @@ function afficher(data) {
       bas.append(partage);
     }
     carte.replaceChildren(tete, texteAere(data.content[cle]), preuve, bas);
-    if (deplacer) { h.focus({ preventScroll: true }); choix.scrollIntoView({ block: 'start' }); }
+    if (deplacer) {
+      h.focus({ preventScroll: true });
+      // Les onglets restent collés en haut : placer la carte juste en dessous, jamais derrière eux.
+      window.scrollTo({ top: carte.getBoundingClientRect().top + window.scrollY - choix.offsetHeight - 8 });
+    }
   }
 
   const notes = el('div', '', 'notes');
