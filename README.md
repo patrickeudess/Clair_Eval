@@ -128,3 +128,23 @@ il ne touche jamais au statut d'une fiche. Si `--empreinte` signale un PDF diff�
 a peut-être été remplacé : relire la fiche avant de la laisser publiée.
 Une pause d'une seconde sépare deux requêtes (`--pause`) ; le client s'annonce sous un nom
 générique, auquel l'équipe peut ajouter une adresse de contact dans `ENTETES`.
+
+## Repérer les nouveaux rapports (veille ReliefWeb)
+
+```sh
+python -m scripts.veille_rapports                      # évaluations sur la Côte d'Ivoire absentes du catalogue
+python -m scripts.veille_rapports --depuis 2023-01-01  # seulement les rapports publiés depuis cette date
+python -m scripts.veille_rapports --json candidats.json
+```
+
+Le script interroge l'API de ReliefWeb (format « Evaluation and Lessons Learned », pays
+principal `CIV`) et écarte les rapports déjà au catalogue : même page, même PDF ou même titre.
+Pour chaque nouveau rapport, `--json` donne une notice pré-remplie au format de
+`catalogue.json` ; la description, les catégories, les zones et la période restent à écrire.
+**Le catalogue n'est jamais modifié** : une personne vérifie chaque candidat puis suit le skill
+`ajouter-un-rapport`.
+
+L'API exige un nom d'application approuvé, gratuit, à demander à ReliefWeb
+(<https://apidoc.reliefweb.int/#appname>). Il se place dans `.env` :
+`RELIEFWEB_APPNAME=…` (ou `--appname`). Limites de l'API : 1 000 résultats par appel,
+10 000 appels par jour ; le script lit 100 résultats par page avec une seconde de pause.
