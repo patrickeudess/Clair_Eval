@@ -1,0 +1,242 @@
+{
+  "title": "Le droit des enfants et des femmes à la santé (analyse de la situation des enfants et des femmes)",
+  "report_date": "Août 2021",
+  "period": "Données de 2012 à 2019 selon les indicateurs",
+  "url": "https://www.unicef.org/cotedivoire/media/3156/file/Le%20droit%20des%20enfants%20et%20des%20femmes%20%C3%A0%20la%20sant%C3%A9.pdf",
+  "references": "UNICEF Côte d’Ivoire, Analyse de la situation des enfants et des femmes, fiche « Le droit des enfants et des femmes à la santé ». Pages PDF 1, 3 et 4.",
+  "nature": "Analyse de situation (UNICEF), pas une évaluation de programme",
+  "passages": [
+    {
+      "id": "cpn",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Un accès encore trop limité à des soins de qualité",
+      "text": "Un accès encore trop limité à des soins de santé de qualité […] Consultations prénatales (Cpn) : bien qu’en progression par rapport à 2012 (44,2 %), seules 51,3 % des femmes enceintes avaient, en 2016, réalisé les quatre CPN recommandées, dont un tiers seulement dans les ménages les plus pauvres (32,1 %) et les régions du Nord (32,1 %) et du Nord-Ouest (35,7 %)."
+    },
+    {
+      "id": "accouchement",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Accouchement avec du personnel qualifié",
+      "text": "en 2016, 30,2 % des accouchements avaient eu lieu en dehors d’une structure de santé […] et 25,8 % des naissances s’étaient déroulées sans l’assistance d’un personnel qualifié"
+    },
+    {
+      "id": "vaccins",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Prévention des maladies de l’enfance",
+      "text": "en 2016, 32,1 % des enfants âgés de 12-23 mois n’avaient pas reçu le Pentavalent 3 (44,4 % des enfants des ménages les plus pauvres)"
+    },
+    {
+      "id": "mgf",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Mutilations génitales féminines/excision",
+      "text": "Mutilations génitales féminines/excision (Mgf/E) […] En 2016, 36,7 % des femmes âgées de 15-49 ans et 11 % des filles de moins de 15 ans avaient subi une forme quelconque de MGF/E."
+    },
+    {
+      "id": "depenses",
+      "page_pdf": 3,
+      "page_imprimee": 3,
+      "section": "Dépenses publiques de santé",
+      "text": "du budget de l’État, soit un taux très inférieur à la cible de 15 % retenue par les chefs d’États africains en 2001 à Abuja. Ce faible niveau de dépenses publiques a des conséquences négatives sur la couverture et la capacité opérationnelle des ES et conduit à laisser une part excessive des dépenses totales de santé à la charge des ménages (48 % en 2016)."
+    },
+    {
+      "id": "depenses-titre",
+      "page_pdf": 3,
+      "page_imprimee": 3,
+      "section": "Dépenses publiques de santé",
+      "text": "Les dépenses publiques de santé ne dépassent pas 6 % du"
+    },
+    {
+      "id": "engagement",
+      "page_pdf": 3,
+      "page_imprimee": 3,
+      "section": "Dépenses publiques de santé",
+      "text": "En avril 2019, à l’occasion du dialogue national sur le financement de la santé, le gouvernement a présenté un dossier d’investissement pour la santé et pris l’engagement d’augmenter le budget de la santé de 15 % par an et d’allouer en priorité les crédits aux infrastructures et aux soins de santé primaires."
+    },
+    {
+      "id": "recommandations",
+      "page_pdf": 4,
+      "page_imprimee": 4,
+      "section": "3. Recommandations clés",
+      "text": "Renforcement du système de santé i. Poursuivre les efforts en faveur de l’augmentation du budget alloué à la santé et travailler à une allocation conséquente pour les soins de santé primaires dans le but d’améliorer l’efficience du système. ii. Soutenir le déploiement de ressources humaines qualifiées au niveau des centres de santé primaire pour une continuité de soins de qualité ainsi que la mise à niveau du plateau technique. iii. Renforcer la chaîne d’approvisionnement pour une bonne disponibilité des médicaments et vaccins à tous les niveaux. iv. Moderniser le système d’information sanitaire pour assurer l’exactitude et la cohérence des données et mettre à l’échelle le monitorage décentralisé pour l’action. Renforcement de la santé maternelle néonatale et infantile, y compris la vaccination v. Accroître les interventions d’offre de service de qualité tant dans les centres de santé que dans les communautés afin de répondre à l’utilisation insuffisante des services de santé. […] vii. Renforcer la prévention des principales maladies évitables par la vaccination de routine, l’utilisation des moustiquaires imprégnées et les autres interventions de prévention. Développement de la santé communautaire viii. Poursuivre l’opérationnalisation de la stratégie nationale de santé communautaire. […] x. Renforcer le contrôle citoyen pour assurer une prestation de soins de qualité et à moindre coût pour les populations défavorisées. Lutte contre le VIH/sida xi. Renforcer le dépistage des enfants et adolescents exposés"
+    }
+  ],
+  "passages_par_champ": {
+    "resultat": [
+      "cpn",
+      "depenses-titre"
+    ],
+    "contexte": [
+      "cpn",
+      "recommandations"
+    ],
+    "chiffres": [
+      "cpn",
+      "accouchement",
+      "vaccins",
+      "mgf",
+      "depenses-titre",
+      "depenses"
+    ],
+    "limites": [
+      "cpn",
+      "depenses",
+      "engagement"
+    ],
+    "recommandations": [
+      "recommandations"
+    ],
+    "contact": [
+      "engagement"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "type": "situation",
+      "valeur": "48 %",
+      "unite": "part des dépenses totales de santé payée par les ménages",
+      "periode": "2016",
+      "champs": [
+        "chiffres",
+        "limites"
+      ],
+      "source": "depenses"
+    },
+    {
+      "id": "F2",
+      "type": "engagement (non réalisé à la date du document)",
+      "valeur": "15 %",
+      "unite": "hausse annuelle promise du budget de la santé ; aussi la cible d’Abuja",
+      "champs": [
+        "chiffres",
+        "limites"
+      ],
+      "source": "engagement"
+    },
+    {
+      "id": "F3",
+      "type": "situation",
+      "valeur": "25.8 %",
+      "unite": "naissances sans personnel qualifié",
+      "periode": "2016",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "accouchement"
+    }
+  ],
+  "brouillon": {
+    "resultat": "L’accès des femmes et des enfants à des soins de santé de qualité reste trop limité en Côte d’Ivoire, malgré des progrès. En 2016, seules 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées. Les dépenses publiques de santé ne dépassent pas 6 % du budget de l’État.",
+    "contexte": "Ce document de l’UNICEF n’est pas l’évaluation d’un programme. C’est une analyse de la situation de la santé des enfants et des femmes en Côte d’Ivoire. Il décrit l’accès aux soins, les obstacles et propose des recommandations.",
+    "chiffres": "Consultations avant la naissance : en 2016, 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées, contre 44,2 % en 2012. Ce taux était de 32,1 % dans les ménages les plus pauvres et dans le Nord, et de 35,7 % dans le Nord-Ouest. Accouchement : en 2016, 30,2 % des accouchements ont eu lieu hors d’une structure de santé et 25,8 % des naissances se sont faites sans personnel qualifié. Vaccination : en 2016, 32,1 % des enfants de 12 à 23 mois n’avaient pas reçu le vaccin Pentavalent 3 (44,4 % dans les ménages les plus pauvres). Excision : en 2016, 36,7 % des femmes de 15 à 49 ans et 11 % des filles de moins de 15 ans avaient subi une mutilation génitale. Budget : l’État consacre au plus 6 % de son budget à la santé, loin de la cible de 15 % fixée à Abuja en 2001 par les chefs d’État africains. Les ménages paient eux-mêmes 48 % des dépenses totales de santé (2016).",
+    "limites": "Ce document décrit une situation. Il ne mesure pas l’effet d’un programme précis. La plupart des chiffres datent de 2016 : la situation actuelle peut avoir changé. Ce sont des moyennes nationales : les ménages les plus pauvres et certaines régions sont bien moins servis. Le faible budget public laisse une part excessive des dépenses de santé aux familles (48 % en 2016). En avril 2019, le gouvernement s’est engagé à augmenter le budget de la santé de 15 % par an. Le document ne dit pas si cet engagement a été tenu.",
+    "recommandations": "Les recommandations clés portent sur ces sujets. Renforcer le système de santé : plus de budget, en priorité pour les soins de santé primaires ; du personnel qualifié dans les centres de santé ; des médicaments et des vaccins disponibles partout ; des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
+    "contact": "Le document cite le gouvernement pour l’engagement sur le budget de la santé. Il ne désigne pas qui doit mettre en œuvre chaque recommandation. Contact non précisé dans le rapport."
+  },
+  "brouillon_origine": {
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "prompt": "v2",
+    "brut": {
+      "statut": "Brouillon généré par IA — à vérifier",
+      "fiche": {
+        "resultat": "L’accès des femmes et des enfants à des soins de santé de qualité reste trop limité en Côte d’Ivoire, malgré des progrès. En 2016, seules 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées. Les dépenses publiques de santé ne dépassent pas 6 % du budget de l’État.",
+        "contexte": "Ce document de l’UNICEF n’est pas l’évaluation d’un programme. C’est une analyse de la situation de la santé des enfants et des femmes en Côte d’Ivoire. Il décrit l’accès aux soins, les obstacles et propose des recommandations.",
+        "chiffres": "Consultations avant la naissance : en 2016, 51,3 % des femmes enceintes avaient fait les quatre consultations prénatales recommandées, contre 44,2 % en 2012. Ce taux était de 32,1 % dans les ménages les plus pauvres et dans le Nord, et de 35,7 % dans le Nord-Ouest. Accouchement : en 2016, 30,2 % des accouchements ont eu lieu hors d’une structure de santé et 25,8 % des naissances se sont faites sans personnel qualifié. Vaccination : en 2016, 32,1 % des enfants de 12 à 23 mois n’avaient pas reçu le vaccin Pentavalent 3 (44,4 % dans les ménages les plus pauvres). Excision : en 2016, 36,7 % des femmes de 15 à 49 ans et 11 % des filles de moins de 15 ans avaient subi une mutilation génitale. Budget : l’État consacre au plus 6 % de son budget à la santé, loin de la cible de 15 % fixée à Abuja en 2001 par les chefs d’État africains. Les ménages paient eux-mêmes 48 % des dépenses totales de santé (2016).",
+        "limites": "Ce document décrit une situation. Il ne mesure pas l’effet d’un programme précis. La plupart des chiffres datent de 2016 : la situation actuelle peut avoir changé. Ce sont des moyennes nationales : les ménages les plus pauvres et certaines régions sont bien moins servis. Le faible budget public laisse une part excessive des dépenses de santé aux familles (48 % en 2016). En avril 2019, le gouvernement s’est engagé à augmenter le budget de la santé de 15 % par an. Le document ne dit pas si cet engagement a été tenu.",
+        "recommandations": "Les recommandations clés portent sur ces sujets. Renforcer le système de santé : plus de budget, en priorité pour les soins de santé primaires ; du personnel qualifié dans les centres de santé ; des médicaments et des vaccins disponibles partout ; des données plus fiables. Mieux soigner les mères, les nouveau-nés et les enfants, avec la vaccination et les moustiquaires imprégnées. Développer la santé communautaire et le contrôle citoyen de la qualité des soins. Lutter contre le VIH/sida, notamment par le dépistage des enfants et des adolescents exposés. Ce sont des conseils, pas des décisions prises.",
+        "contact": "Le document cite le gouvernement pour l’engagement sur le budget de la santé. Il ne désigne pas qui doit mettre en œuvre chaque recommandation. Contact non précisé dans le rapport."
+      },
+      "reperes": {
+        "resultat": [
+          "cpn",
+          "depenses-titre"
+        ],
+        "contexte": [
+          "cpn",
+          "recommandations"
+        ],
+        "chiffres": [
+          "cpn",
+          "accouchement",
+          "vaccins",
+          "mgf",
+          "depenses-titre",
+          "depenses"
+        ],
+        "limites": [
+          "cpn",
+          "depenses",
+          "engagement"
+        ],
+        "recommandations": [
+          "recommandations"
+        ],
+        "contact": [
+          "engagement"
+        ]
+      },
+      "tracabilite": [
+        {
+          "element": "Accès trop limité aux soins de qualité",
+          "passage": "cpn (p. 1)",
+          "reformulation": "Résultat principal",
+          "a_verifier": ""
+        },
+        {
+          "element": "Consultations prénatales 51,3 % (2016), 44,2 % (2012)",
+          "passage": "cpn (p. 1)",
+          "reformulation": "Résultat principal et chiffres",
+          "a_verifier": "Le document écrit « un tiers seulement » pour 32,1 % : non repris."
+        },
+        {
+          "element": "Accouchements hors structure 30,2 %, sans personnel qualifié 25,8 %",
+          "passage": "accouchement (p. 1)",
+          "reformulation": "Chiffres",
+          "a_verifier": "Les détails par milieu et par richesse (coupés « […] » dans le passage) ne sont pas repris."
+        },
+        {
+          "element": "Pentavalent 3 : 32,1 % non vaccinés",
+          "passage": "vaccins (p. 1)",
+          "reformulation": "Chiffres",
+          "a_verifier": "« Pentavalent 3 » n’est pas expliqué dans le document."
+        },
+        {
+          "element": "MGF/E 36,7 % et 11 %",
+          "passage": "mgf (p. 1)",
+          "reformulation": "Chiffres",
+          "a_verifier": ""
+        },
+        {
+          "element": "Dépenses publiques ≤ 6 % ; cible d’Abuja 15 % ; ménages 48 %",
+          "passage": "depenses-titre, depenses (p. 3)",
+          "reformulation": "Chiffres et limites",
+          "a_verifier": ""
+        },
+        {
+          "element": "Engagement d’avril 2019 : +15 % par an",
+          "passage": "engagement (p. 3)",
+          "reformulation": "Limites",
+          "a_verifier": "C’est un engagement, pas une hausse constatée."
+        },
+        {
+          "element": "Recommandations clés en quatre groupes",
+          "passage": "recommandations (p. 4)",
+          "reformulation": "Recommandations",
+          "a_verifier": "Les recommandations vi, ix et xii à xvi ne sont pas reprises une à une."
+        }
+      ],
+      "ambiguites": [
+        "La première section du document (mortalité, nutrition) n’apparaît pas dans le texte extrait du PDF : lecture à vérifier sur l’original.",
+        "La phrase sur les dépenses publiques est coupée par la mise en page (titre en gras) : elle est découpée en deux passages.",
+        "Le sigle « ES » (établissements de santé) et « Pentavalent 3 » ne sont pas définis dans les passages retenus.",
+        "Le document est une analyse de situation de l’UNICEF, pas une évaluation : la fiche doit le dire clairement."
+      ]
+    }
+  },
+  "sha256_pdf": "2e54f44dfefdf91701f52045c42fc9037b10cb4e968ad0ecb5c5044f35f38336",
+  "langue": "fr",
+  "retrieved_at": "2026-12-03"
+}

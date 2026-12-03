@@ -41,7 +41,7 @@ function afficher(data) {
     if (i < cles.length - 1) bas.append(bouton('Suivant', () => montrer(i + 1, true)));
     else {
       const partage = el('a', 'Partager sur WhatsApp', 'bouton');
-      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval — ' + data.source.title + ' : ' + location.origin + '/f/cantines');
+      partage.href = 'https://wa.me/?text=' + encodeURIComponent('Clair_Eval — ' + data.source.title + ' : ' + location.origin + location.pathname);
       partage.target = '_blank';
       partage.rel = 'noopener';
       bas.append(partage);
@@ -54,19 +54,35 @@ function afficher(data) {
     }
   }
 
+  const complements = el('div', '', 'complements');
+  for (const [cle, partie] of Object.entries(COMPLEMENTS)) {
+    if (!data.content[cle]) continue;
+    const d = el('details', '', 'bloc-replie');
+    const preuve = el('details');
+    preuve.append(el('summary', 'D’où vient cette information ?'));
+    for (const p of passagesDuChamp(data.source, cle)) preuve.append(passage(p, data.source.url));
+    d.append(el('summary', partie.question), texteAere(data.content[cle]), preuve);
+    complements.append(d);
+  }
   const notes = el('div', '', 'notes');
+  // Un rapport d'activité n'est pas une évaluation : le dire sans le cacher dans un volet.
+  if (data.source.nature) notes.append(el('p', fr('Type de document : ' + data.source.nature + '.')));
   notes.append(el('p', 'Fiche ' + data.mention + '. Version ' + data.version + '.'),
     el('p', 'Cette fiche n’est pas un document officiel.'));
   const details = el('details');
-  details.append(el('summary', 'À propos du rapport'), el('p', data.source.period), el('p', data.source.references));
+  details.append(el('summary', 'À propos du rapport'));
+  if (data.source.emetteur) details.append(el('p', fr('Émetteur : ' + data.source.emetteur)));
+  if (data.source.report_date) details.append(el('p', fr('Date du rapport : ' + data.source.report_date)));
+  details.append(el('p', data.source.period), el('p', fr('Référence : ' + data.source.references)), lien('Ouvrir le rapport original', data.source.url, '', true));
   notes.append(details);
-  zone.replaceChildren(choix, carte, notes);
+  zone.replaceChildren(choix, carte, complements, notes);
   montrer(0, false);
 }
 
 (async () => {
   try {
-    const r = await fetch('/api/publication');
+    const cle = location.pathname.split('/').filter(Boolean).pop();
+    const r = await fetch('/api/publication?fiche=' + encodeURIComponent(cle));
     if (!r.ok) throw Error();
     const data = await r.json();
     if (data.published) { afficher(data); return; }
@@ -80,9 +96,9 @@ function afficher(data) {
       return;
     }
     const vide = el('section', '', 'feuille');
-    vide.append(el('h2', 'La première fiche arrive bientôt'),
-      el('p', 'Elle parlera des cantines scolaires en Côte d’Ivoire.'),
-      el('p', 'Une personne la vérifie avant de la publier.'));
+    vide.append(el('h2', 'Cette fiche n’est pas encore publiée'),
+      el('p', 'Une personne la vérifie avant de la publier.'),
+      lien('Voir tous les rapports', '/', 'bouton secondaire'));
     zone.replaceChildren(vide);
   } catch {
     const erreur = el('section', '', 'feuille');

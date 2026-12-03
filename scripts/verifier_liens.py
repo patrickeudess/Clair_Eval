@@ -22,7 +22,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUE = ROOT / 'corpus/catalogue.json'
-CORPUS = ROOT / 'corpus/pam-2025.json'
+CORPUS = ROOT / 'corpus/cantines.json'
 # Nom de client générique ; une adresse de contact peut y être ajoutée par l'équipe.
 ENTETES = {'User-Agent': 'Mozilla/5.0 (compatible; verificateur-liens/1.0)', 'Accept': '*/*'}
 # Certains serveurs refusent HEAD : on retente alors une vraie lecture, sans télécharger le corps.

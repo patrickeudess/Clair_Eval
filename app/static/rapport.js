@@ -11,7 +11,7 @@ function panneauFiche(r) {
       lien('Lire la fiche', '/f/' + r.summary_key, 'bouton'));
   } else if (r.summary_status === 'pending') {
     side.append(el('p', 'Une proposition est prête. Elle sera publiée ici après sa relecture.'),
-      lien('Vous êtes relecteur ? Vérifier la fiche', '/relecture', 'discret'));
+      lien('Vous êtes relecteur ? Vérifier la fiche', '/relecture?fiche=' + encodeURIComponent(r.summary_key), 'discret'));
   } else {
     side.append(el('p', 'Aucune fiche simplifiée n’est encore publiée pour ce rapport. Le document original reste accessible.'));
   }

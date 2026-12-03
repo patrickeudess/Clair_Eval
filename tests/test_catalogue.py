@@ -16,9 +16,12 @@ def test_catalogue_provenance_and_routes(tmp_path):
     assert c.get('/api/rapports/absent').status_code==404
     assert c.get('/rapports/absent').status_code==404
     assert all(r['summary_status']!='available' for r in reports)
-    assert sum(r['summary_status']=='pending' for r in reports)==1
+    en_attente=[r['summary_key'] for r in reports if r['summary_status']=='pending']
+    assert len(en_attente)==5
     assert 'catalogue.js' in c.get('/').text
-    assert 'public.js' in c.get('/f/cantines').text
+    for cle in en_attente:
+        assert 'public.js' in c.get('/f/'+cle).text
+    assert c.get('/f/inconnue').status_code==404
 
 
 def test_status_follows_real_publication(tmp_path,monkeypatch):

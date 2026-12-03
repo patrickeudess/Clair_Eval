@@ -45,11 +45,11 @@ with tempfile.TemporaryDirectory() as tmp:
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto('http://127.0.0.1:3001/f/cantines')
-            page.get_by_role('heading',name='La première fiche arrive bientôt').wait_for()
+            page.get_by_role('heading',name='Cette fiche n’est pas encore publiée').wait_for()
             button=lambda name:page.get_by_role('button',name=name,exact=True)
             fits=lambda:page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            def login():
-                page.goto('http://127.0.0.1:3001/relecture')
+            def login(adresse='/relecture?fiche=cantines'):
+                page.goto('http://127.0.0.1:3001'+adresse)
                 page.locator('#token').fill('qa-ephemeral-token')
                 button('Entrer').click()
                 page.locator('#atelier').wait_for(state='visible')
@@ -58,6 +58,11 @@ with tempfile.TemporaryDirectory() as tmp:
                     page.get_by_label(name,exact=True).check()
                     button('Suivant').click()
             def message(text): page.locator('#message').get_by_text(text,exact=False).wait_for()
+            # Sans fiche choisie : la liste des brouillons, avec les droits de reproduction.
+            login('/relecture')
+            page.get_by_role('heading',name='Choisissez une fiche à vérifier').wait_for()
+            assert page.locator('.liste-fiches li').count()==5
+            assert page.locator('.liste-fiches .droits',has_text='Publication bloquée').count()==2
             login()
             assert page.locator('footer a').inner_text()=='Page d’accueil'
             def visible(selector):
@@ -70,16 +75,16 @@ with tempfile.TemporaryDirectory() as tmp:
             message('Choisissez une réponse')
             assert visible('.reponses label')
             page.set_viewport_size({'width':1365,'height':900})
-            answer('Oui, c’est pareil')
+            answer('Oui, c’est pareil','Oui, c’est pareil')
             page.get_by_label('Non, c’est faux',exact=True).check()
             page.get_by_label('Le sens est inversé',exact=True).check()
             button('Suivant').click()
-            answer('Oui, c’est pareil','Oui, c’est pareil')
+            answer('Oui, c’est pareil','Oui, c’est pareil','Oui, c’est pareil')
             page.get_by_role('heading',name='La fiche n’est pas prête').wait_for()
             assert button('Publier la fiche').count()==0
             button('Revoir : Chiffres').click()
             page.get_by_label('Oui, c’est pareil',exact=True).check()
-            for _ in range(3): button('Suivant').click()
+            for _ in range(4): button('Suivant').click()
             page.get_by_role('heading',name='Publier cette fiche ?').wait_for()
             button('Publier la fiche').click()
             message('Écrivez un surnom')
@@ -105,8 +110,12 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert fits(),width
                 button('Chiffres').click()
                 assert page.get_by_text('25 jours',exact=False).count()>0
-                page.get_by_text('D’où vient cette information ?').click()
+                page.locator('.feuille').get_by_text('D’où vient cette information ?').click()
                 assert page.locator('#publication blockquote').first.is_visible() and fits()
+                page.get_by_text('De quel programme s’agit-il ?').click()
+                page.get_by_text('McGovern-Dole',exact=False).first.wait_for()
+                page.get_by_text('Qui est responsable ?').click()
+                assert page.get_by_text('Contact non précisé',exact=False).is_visible() and fits(),width
             page.set_viewport_size({'width':390,'height':844})
             login()
             assert fits()
@@ -119,7 +128,7 @@ with tempfile.TemporaryDirectory() as tmp:
             button('Enregistrer').click()
             message('Correction enregistrée.')
             assert fits()
-            answer(*['Oui, c’est pareil']*4)
+            answer(*['Oui, c’est pareil']*6)
             page.get_by_text('Le nombre 25 est dans « Résultat ». On l’attend dans « Chiffres ».').wait_for()
             button('Suivant').click()
             page.get_by_text('Un chiffre n’est pas expliqué.',exact=False).wait_for()

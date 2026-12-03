@@ -81,7 +81,10 @@ async function load() {
     reports = (await response.json()).reports;
     $('#retry').hidden = true;
     const fiches = reports.filter(r => r.summary_status === 'available').length;
-    $('#summary-stat').textContent = pluriel(reports.length, 'rapport') + ' · ' + (fiches ? pluriel(fiches, 'fiche') + ' simple' + (fiches > 1 ? 's' : '') + ' relue' + (fiches > 1 ? 's' : '') : 'première fiche simple en relecture');
+    const attente = reports.filter(r => r.summary_status === 'pending').length;
+    const s = n => n > 1 ? 's' : '';
+    $('#summary-stat').textContent = pluriel(reports.length, 'rapport') + ' · ' + (fiches ? pluriel(fiches, 'fiche') + ' simple' + s(fiches) + ' relue' + s(fiches)
+      : attente ? pluriel(attente, 'fiche') + ' simple' + s(attente) + ' en relecture' : 'aucune fiche simple pour l’instant');
 
     const valeurs = { organisation: reports.map(r => r.organisation), year: reports.map(r => String(r.year)), type: reports.map(r => r.type), zone: reports.flatMap(r => r.zones) };
     for (const [key, values] of Object.entries(valeurs)) {

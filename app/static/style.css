@@ -276,3 +276,22 @@ fieldset input, .confirme input { width: 26px; height: 26px; flex: none; margin:
 /* Retirer une fiche publiée : séparé des actions de relecture, pour ne pas le toucher par erreur. */
 .retirer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ligne, #d5e0da); }
 .retirer p { margin-bottom: 12px; }
+
+/* Parties repliées de la fiche (programme, responsables) : sous les quatre questions. */
+.complements { margin-top: 16px; }
+.bloc-replie { margin-top: 12px; padding: 14px 20px; border-radius: var(--rayon); background: var(--surface); }
+.bloc-replie > summary { font-weight: 700; cursor: pointer; }
+.bloc-replie[open] > summary { margin-bottom: 12px; }
+
+/* Tableau de traçabilité de l'atelier : défile seul sur téléphone. */
+.trace-cadre { overflow-x: auto; }
+.trace { min-width: 640px; border-collapse: collapse; font-size: var(--t-petit); }
+.trace th, .trace td { padding: 8px 10px; border-bottom: 1px solid #d5e0da; text-align: left; vertical-align: top; }
+
+/* Atelier sans fiche choisie : la liste des brouillons à vérifier. */
+.liste-fiches { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.liste-fiches li { padding: 16px 18px; border: 1px solid var(--surface-2); border-radius: var(--rayon); background: var(--surface); }
+.liste-fiches a { font-weight: 700; font-size: var(--t-titre); line-height: 1.25; }
+.liste-fiches p { margin: 6px 0 0; }
+.liste-fiches .meta { color: var(--gris); font-size: var(--t-petit); }
+.liste-fiches .droits { color: var(--ambre); font-size: var(--t-petit); font-weight: 600; }
