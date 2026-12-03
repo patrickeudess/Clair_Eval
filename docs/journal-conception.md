@@ -100,3 +100,23 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
 - Pas encore testé avec un vrai modèle : la génération est vérifiée avec un fournisseur simulé.
   La grille de relecture reste celle du prototype ; l’alignement sur la grille de l’annexe 3 attend
   ce document.
+
+## Plusieurs fiches (décembre 2026)
+
+- Demande : rendre visibles plusieurs rapports pendant la phase de prototype. L’application ne
+  gérait qu’une fiche ; elle en gère maintenant une par rapport du catalogue qui a un `summary_key`.
+- Base : une table `publications` (une ligne par fiche) remplace la table `publication` à une
+  ligne ; `versions` et `retraits` gagnent une colonne `fiche`. Une base existante est migrée au
+  démarrage : tout ce qu’elle contient appartient à « cantines », et sa publication est conservée.
+- Quatre nouveaux brouillons, préparés hors application par Claude Opus 5.5 en suivant le prompt v2
+  (annexe 10) : évaluation du plan stratégique du PAM, deux analyses de situation de l’UNICEF (eau
+  et hygiène ; santé), rapport annuel 2024 des Nations Unies. Chaque passage est vérifié mot pour
+  mot dans le PDF téléchargé ; aucun chiffre de la fiche ne manque ni n’est ajouté.
+- Le rapport annuel 2024 de l’UNICEF a été écarté : son PDF est fait d’images, le texte n’a pas pu
+  être extrait de façon sûre.
+- La nature du document est affichée au public : une analyse de situation ou un rapport d’activité
+  n’est pas une évaluation indépendante.
+- Droits : les conditions de l’UNICEF interdisent la reproduction sans autorisation écrite. Les
+  fiches UNICEF peuvent être relues mais pas publiées tant que l’autorisation n’est pas notée.
+  Les pages de conditions du PAM et des Nations Unies ont refusé la lecture automatique : à vérifier.
+- Aucune fiche n’a été publiée par l’IA : la publication reste une décision humaine dans l’atelier.

@@ -25,7 +25,12 @@
     "language": "Français",
     "pdf_url": "https://wfp.tind.io/nanna/record/131024/files/ELR%203635%20v.1-French.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
     "checked_on": "2026-12-01",
-    "summary_key": "cantines"
+    "summary_key": "cantines",
+    "reutilisation": {
+      "statut": "a_verifier",
+      "note": "Conditions d’utilisation du PAM non consultées : la page a refusé la lecture automatique (erreur 403). À vérifier avant publication.",
+      "verifie_le": "2026-12-03"
+    }
   },
   {
     "id": "cantines-phase-1",
@@ -97,7 +102,12 @@
     "language": "Français (rapport succinct) ; anglais (rapport complet)",
     "pdf_url": "https://executiveboard.wfp.org/document_download/WFP-0000168815",
     "checked_on": "2026-12-01",
-    "summary_key": null
+    "summary_key": "strategie-pam",
+    "reutilisation": {
+      "statut": "a_verifier",
+      "note": "Conditions d’utilisation du PAM non consultées : la page a refusé la lecture automatique (erreur 403). À vérifier avant publication.",
+      "verifie_le": "2026-12-03"
+    }
   },
   {
     "id": "unicef-2024",
@@ -165,7 +175,13 @@
     "language": "Français",
     "pdf_url": "https://www.unicef.org/cotedivoire/media/3166/file/Le%20droit%20%C3%A0%20l%E2%80%99eau,%20l%E2%80%99assainissement%20et%20l%E2%80%99hygi%C3%A8ne.pdf",
     "checked_on": "2026-12-01",
-    "summary_key": null
+    "summary_key": "eau-assainissement",
+    "reutilisation": {
+      "statut": "permission_requise",
+      "note": "Les conditions d’utilisation d’unicef.org interdisent la reproduction sans autorisation écrite préalable. Publication bloquée jusqu’à l’obtention de cette autorisation.",
+      "source": "https://www.unicef.org/legal",
+      "verifie_le": "2026-12-03"
+    }
   },
   {
     "id": "sante-enfants-femmes",
@@ -187,7 +203,13 @@
     "language": "Français",
     "pdf_url": "https://www.unicef.org/cotedivoire/media/3156/file/Le%20droit%20des%20enfants%20et%20des%20femmes%20%C3%A0%20la%20sant%C3%A9.pdf",
     "checked_on": "2026-12-01",
-    "summary_key": null
+    "summary_key": "sante-enfants-femmes",
+    "reutilisation": {
+      "statut": "permission_requise",
+      "note": "Les conditions d’utilisation d’unicef.org interdisent la reproduction sans autorisation écrite préalable. Publication bloquée jusqu’à l’obtention de cette autorisation.",
+      "source": "https://www.unicef.org/legal",
+      "verifie_le": "2026-12-03"
+    }
   },
   {
     "id": "nations-unies-2024",
@@ -210,7 +232,12 @@
     "language": "Français",
     "pdf_url": "https://cotedivoire.un.org/fr/download/189210/299170",
     "checked_on": "2026-12-01",
-    "summary_key": null
+    "summary_key": "nations-unies-2024",
+    "reutilisation": {
+      "statut": "a_verifier",
+      "note": "Conditions d’utilisation du site des Nations Unies en Côte d’Ivoire non consultées : la page a refusé la lecture automatique (erreur 403). À vérifier avant publication.",
+      "verifie_le": "2026-12-03"
+    }
   },
   {
     "id": "nations-unies-2023",

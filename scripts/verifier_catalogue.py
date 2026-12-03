@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.locator('#sort').select_option('oldest')
     assert '2018' in page.locator('.report-card').first.inner_text()
     page.locator('#status').select_option('unavailable')
-    expect(page.locator('.report-card')).to_have_count(9)
+    expect(page.locator('.report-card')).to_have_count(5)
     page.locator('#reset').click()
     for width in [320,390,768,1365]:
         page.set_viewport_size({'width':width,'height':900})
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     for width in [320,390,768,1365]:
         page.set_viewport_size({'width':width,'height':900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-    page.goto('http://127.0.0.1:3000/rapports/eau-assainissement')
+    page.goto('http://127.0.0.1:3000/rapports/unicef-2023')
     page.get_by_text('Aucune fiche simplifiée n’est encore publiée',exact=False).wait_for()
     assert page.get_by_role('link',name='Ouvrir le document (PDF)').get_attribute('href').startswith('https://www.unicef.org/')
     assert not errors,errors

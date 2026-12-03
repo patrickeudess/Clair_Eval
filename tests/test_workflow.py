@@ -4,7 +4,10 @@ import sqlite3
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from app.main import ROOT, create_app, check, numbers
+from app.main import ROOT, create_app, check, numbers, charger_fiches
+
+# Chaque fiche du catalogue reçoit sa version 1 au démarrage ; « cantines » est la première (id 1).
+SUIVANTE = len(charger_fiches()) + 1
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
@@ -40,10 +43,10 @@ def test_publish_correct_and_revalidate(client):
     assert original['published'] and original['mention']=='relue par une personne'
     content=atelier(client)['versions'][0]['content']
     content['resultat']='Une correction humaine qui nécessite une nouvelle validation.'
-    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Reformulation du résultat.'}).json()['version']==2
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Reformulation du résultat.'}).json()['version']==SUIVANTE
     assert client.get('/api/publication').json()==original
     assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==409
-    assert client.post('/api/versions/2/relire',headers=AUTH,json=review()).status_code==200
+    assert client.post(f'/api/versions/{SUIVANTE}/relire',headers=AUTH,json=review()).status_code==200
     d=atelier(client)
     assert len(d['versions'])==2 and len(d['reviews'])==2
     assert d['versions'][0]['raw']==d['versions'][1]['raw']
@@ -68,7 +71,7 @@ def test_unexplained_numeric_change_blocks(client):
     content=atelier(client)['versions'][0]['content']
     content['chiffres']=content['chiffres'].replace('25', '26')
     assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre changé pour tester le contrôle.'}).status_code==200
-    assert client.post('/api/versions/2/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
+    assert client.post(f'/api/versions/{SUIVANTE}/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
     assert not client.get('/api/publication').json()['published']
 
 
@@ -130,7 +133,7 @@ def test_closed_by_default(tmp_path, monkeypatch, value):
 
 
 def current_source():
-    return json.loads((ROOT/'corpus/pam-2025.json').read_text(encoding='utf-8'))
+    return json.loads((ROOT/'corpus/cantines.json').read_text(encoding='utf-8'))
 
 
 def test_initial_draft_has_no_anomaly_and_every_number_is_placed():
@@ -148,8 +151,8 @@ def test_moved_number_needs_justification(client):
     c=atelier(client)['versions'][0]['checks']
     assert c['deplaces']==[{'nombre':'25','champ':'resultat','attendus':['chiffres']}]
     assert not (c['manquants'] or c['nouveaux'])
-    assert client.post('/api/versions/2/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
-    assert client.post('/api/versions/2/relire',headers=AUTH,json=review()).status_code==200
+    assert client.post(f'/api/versions/{SUIVANTE}/relire',headers=AUTH,json=review(justification_nombres='')).status_code==422
+    assert client.post(f'/api/versions/{SUIVANTE}/relire',headers=AUTH,json=review()).status_code==200
 
 
 def test_changed_rank_is_not_masked():
@@ -236,7 +239,7 @@ def fournisseur(monkeypatch):
     return etat
 
 def test_generation_uses_prompt_v2_and_keeps_traceability(client,fournisseur):
-    assert client.post('/api/generer',headers=AUTH).json()=={'version':2}
+    assert client.post('/api/generer',headers=AUTH).json()=={'version':SUIVANTE}
     [envoi]=fournisseur['requetes']
     systeme,utilisateur=envoi['messages'][0]['content'],json.loads(envoi['messages'][1]['content'])
     assert systeme.startswith('Version 2') and 'Contact non précisé dans le rapport' in systeme
@@ -279,4 +282,4 @@ def test_old_four_part_version_cannot_be_published(tmp_path,monkeypatch):
     content['contexte']='Le rapport évalue la phase 2 du programme McGovern-Dole.'
     content['contact']='Contact non précisé dans le rapport'
     assert c.post('/api/versions/1/corriger',json={'content':content,'correction':'Ajout des deux parties manquantes.'}).status_code==200
-    assert c.post('/api/versions/2/relire',json=review()).status_code==200
+    assert c.post(f'/api/versions/{SUIVANTE}/relire',json=review()).status_code==200

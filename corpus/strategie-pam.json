@@ -1,0 +1,294 @@
+{
+  "title": "Évaluation du plan stratégique du PAM pour la Côte d’Ivoire (2019-2025) : rapport succinct",
+  "report_date": "12 septembre 2025",
+  "period": "Activités examinées : janvier 2019 à juin 2024",
+  "url": "https://executiveboard.wfp.org/document_download/WFP-0000168815",
+  "references": "PAM, WFP/EB.2/2025/6-C/2 (Conseil d’administration, novembre 2025). Résumé pages 1-2 ; §3 page 4 ; §27 page 11.",
+  "nature": "Évaluation indépendante commandée par le Bureau de l’évaluation du PAM",
+  "passages": [
+    {
+      "id": "resume-objet",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Résumé",
+      "text": "L’évaluation du plan stratégique de pays établi pour la Côte d'Ivoire pour 2019-2025 porte sur les activités exécutées de janvier 2019 à juin 2024 et répond à un double objectif, à savoir rendre compte de l’action menée et favoriser l’apprentissage, en particulier en vue de l’élaboration du prochain plan stratégique de pays."
+    },
+    {
+      "id": "resume-plan",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Résumé",
+      "text": "Le plan stratégique de pays pour 2019-2025 visait à développer le rôle de catalyseur joué par le PAM vis-à-vis du renforcement des capacités nationales, en transférant aux institutions et acteurs nationaux la responsabilité des programmes et activités mis en œuvre par le PAM, notamment dans le domaine de l’alimentation scolaire. […] Les interventions se sont concentrées dans sept régions du pays."
+    },
+    {
+      "id": "resume-couverture",
+      "page_pdf": 2,
+      "page_imprimee": 2,
+      "section": "Résumé",
+      "text": "Toutefois, bien que le plan stratégique de pays ait permis de faire preuve d’une certaine flexibilité face à l’évolution du contexte, il n’a pas donné la possibilité de couvrir adéquatement les zones les plus touchées par l’insécurité alimentaire. Le sous-financement a limité la capacité du PAM à ajuster ses priorités."
+    },
+    {
+      "id": "resume-cantines",
+      "page_pdf": 2,
+      "page_imprimee": 2,
+      "section": "Résumé",
+      "text": "Le programme d’alimentation scolaire a généré des résultats intermédiaires positifs grâce à une bonne disponibilité des ressources. En revanche, aucun effet notable n’a été observé sur la capacité de lecture des enfants ni sur la sécurité alimentaire. La pérennité des résultats est incertaine en raison d’une stratégie de transfert de la responsabilité du projet McGovern-Dole jugée trop ambitieuse."
+    },
+    {
+      "id": "resume-crises",
+      "page_pdf": 2,
+      "page_imprimee": 2,
+      "section": "Résumé",
+      "text": "Le PAM a fait efficacement face aux crises grâce à sa collaboration avec les institutions nationales, mais les résultats ont été limités en raison de l’insuffisance des ressources. L’assistance alimentaire qu’ont reçue les populations touchées par des chocs a amélioré leur consommation alimentaire, mais la réduction de cette assistance compromet leur capacité à satisfaire leurs besoins, alors que leurs moyens d’existence sont très peu développés."
+    },
+    {
+      "id": "resume-recommandations",
+      "page_pdf": 2,
+      "page_imprimee": 2,
+      "section": "Résumé",
+      "text": "L’évaluation comporte six recommandations, dont cinq d’ordre stratégique et une de nature opérationnelle. Les recommandations stratégiques portent sur: i) le recentrage des interventions du PAM sur les zones les plus touchées par l’insécurité alimentaire; ii) le renforcement des capacités nationales; iii) le développement de partenariats multisectoriels stratégiques pour répondre aux enjeux systémiques; iv) la redéfinition de la valeur ajoutée du PAM en matière de résilience; et v) l’amélioration de la planification de la mobilisation des ressources. La recommandation opérationnelle vi) vise à renforcer le système de suivi et d’évaluation pour mieux mesurer les résultats, notamment ceux liés au renforcement des capacités."
+    },
+    {
+      "id": "methode-3",
+      "page_pdf": 4,
+      "page_imprimee": 4,
+      "section": "Introduction, §3",
+      "text": "Elle a été réalisée par une équipe indépendante, à la demande et sous la houlette du Bureau de l’évaluation du PAM."
+    },
+    {
+      "id": "consommation-27",
+      "page_pdf": 11,
+      "page_imprimee": 11,
+      "section": "Alimentation scolaire, §27",
+      "text": "Ainsi, en 2021, 77 pour cent des ménages du groupe de contrôle et 80 pour cent de ceux du groupe de traitement se situaient dans la catégorie \"acceptable\", contre respectivement 85 pour cent et 88 pour cent en 2024. Toutefois, les différences relevées restent limitées et ne permettent pas de confirmer un effet réel."
+    },
+    {
+      "id": "coordonnateurs",
+      "page_pdf": 1,
+      "page_imprimee": 1,
+      "section": "Page de garde",
+      "text": "Coordonnateurs responsables: Mme A.-C. Luzot Directrice de l’évaluation"
+    }
+  ],
+  "passages_par_champ": {
+    "resultat": [
+      "methode-3",
+      "resume-cantines",
+      "resume-crises",
+      "resume-couverture"
+    ],
+    "contexte": [
+      "resume-plan",
+      "resume-objet"
+    ],
+    "chiffres": [
+      "consommation-27"
+    ],
+    "limites": [
+      "resume-couverture",
+      "resume-crises",
+      "resume-cantines"
+    ],
+    "recommandations": [
+      "resume-recommandations"
+    ],
+    "contact": [
+      "methode-3",
+      "coordonnateurs"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "type": "résultat chiffré",
+      "valeur": "77 %",
+      "unite": "ménages en consommation « acceptable »",
+      "population": "groupe de contrôle",
+      "periode": "2021",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "consommation-27"
+    },
+    {
+      "id": "F2",
+      "type": "résultat chiffré",
+      "valeur": "80 %",
+      "unite": "ménages en consommation « acceptable »",
+      "population": "groupe de traitement",
+      "periode": "2021",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "consommation-27"
+    },
+    {
+      "id": "F3",
+      "type": "résultat chiffré",
+      "valeur": "85 %",
+      "unite": "ménages en consommation « acceptable »",
+      "population": "groupe de contrôle",
+      "periode": "2024",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "consommation-27"
+    },
+    {
+      "id": "F4",
+      "type": "résultat chiffré",
+      "valeur": "88 %",
+      "unite": "ménages en consommation « acceptable »",
+      "population": "groupe de traitement",
+      "periode": "2024",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "consommation-27"
+    },
+    {
+      "id": "F5",
+      "type": "contexte",
+      "valeur": 7,
+      "unite": "régions d’intervention",
+      "champs": [
+        "contexte"
+      ],
+      "source": "resume-plan"
+    },
+    {
+      "id": "F6",
+      "type": "recommandation",
+      "valeur": 6,
+      "unite": "recommandations",
+      "champs": [
+        "recommandations"
+      ],
+      "source": "resume-recommandations"
+    },
+    {
+      "id": "F7",
+      "type": "recommandation",
+      "valeur": 5,
+      "unite": "recommandations stratégiques",
+      "champs": [
+        "recommandations"
+      ],
+      "source": "resume-recommandations"
+    }
+  ],
+  "brouillon": {
+    "resultat": "Selon cette évaluation indépendante, le PAM a bien fait face aux crises, et les repas scolaires ont donné des résultats intermédiaires positifs. Mais aucun effet notable n’a été observé sur la capacité de lecture des enfants ni sur la sécurité alimentaire. Les zones les plus touchées par l’insécurité alimentaire n’ont pas été couvertes comme il le fallait.",
+    "contexte": "Le PAM (Programme alimentaire mondial) a suivi un plan stratégique en Côte d’Ivoire de 2019 à 2025. Ce plan voulait aider les institutions et les acteurs ivoiriens à reprendre peu à peu les programmes du PAM, notamment les repas à l’école. Les interventions se sont concentrées dans 7 régions du pays. L’évaluation porte sur les activités menées de janvier 2019 à juin 2024.",
+    "chiffres": "L’évaluation compare des ménages aidés par le projet McGovern-Dole (groupe « de traitement ») et des ménages non aidés (groupe « de contrôle »). En 2021, 80 % des ménages aidés et 77 % des ménages non aidés avaient une consommation alimentaire jugée « acceptable ». En 2024, c’était 88 % et 85 %. Selon l’évaluation, ces écarts restent faibles : ils ne permettent pas de confirmer un effet réel du projet.",
+    "limites": "Les résultats ont été limités par le manque d’argent. Le sous-financement a empêché le PAM d’ajuster ses priorités. L’aide alimentaire a amélioré l’alimentation des personnes touchées par des chocs. Mais la baisse de cette aide menace leur capacité à couvrir leurs besoins, car leurs moyens de vivre sont très faibles. La suite des repas scolaires est incertaine : le plan de transfert du projet McGovern-Dole a été jugé trop ambitieux.",
+    "recommandations": "L’évaluation fait 6 recommandations : 5 stratégiques et une opérationnelle. Concentrer l’action du PAM sur les zones les plus touchées par l’insécurité alimentaire. Renforcer les capacités nationales. Développer des partenariats entre plusieurs secteurs. Redéfinir l’apport du PAM pour aider les populations à résister aux chocs. Mieux planifier la recherche de financements. Renforcer le suivi pour mieux mesurer les résultats. Ce sont des conseils, pas des actions déjà réalisées.",
+    "contact": "L’évaluation a été réalisée par une équipe indépendante, à la demande et sous la direction du Bureau de l’évaluation du PAM. Le rapport nomme la Directrice de l’évaluation du PAM comme coordonnatrice responsable. Contact non précisé dans le rapport pour le public en Côte d’Ivoire."
+  },
+  "brouillon_origine": {
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "prompt": "v2",
+    "brut": {
+      "statut": "Brouillon généré par IA — à vérifier",
+      "fiche": {
+        "resultat": "Selon cette évaluation indépendante, le PAM a bien fait face aux crises, et les repas scolaires ont donné des résultats intermédiaires positifs. Mais aucun effet notable n’a été observé sur la capacité de lecture des enfants ni sur la sécurité alimentaire. Les zones les plus touchées par l’insécurité alimentaire n’ont pas été couvertes comme il le fallait.",
+        "contexte": "Le PAM (Programme alimentaire mondial) a suivi un plan stratégique en Côte d’Ivoire de 2019 à 2025. Ce plan voulait aider les institutions et les acteurs ivoiriens à reprendre peu à peu les programmes du PAM, notamment les repas à l’école. Les interventions se sont concentrées dans 7 régions du pays. L’évaluation porte sur les activités menées de janvier 2019 à juin 2024.",
+        "chiffres": "L’évaluation compare des ménages aidés par le projet McGovern-Dole (groupe « de traitement ») et des ménages non aidés (groupe « de contrôle »). En 2021, 80 % des ménages aidés et 77 % des ménages non aidés avaient une consommation alimentaire jugée « acceptable ». En 2024, c’était 88 % et 85 %. Selon l’évaluation, ces écarts restent faibles : ils ne permettent pas de confirmer un effet réel du projet.",
+        "limites": "Les résultats ont été limités par le manque d’argent. Le sous-financement a empêché le PAM d’ajuster ses priorités. L’aide alimentaire a amélioré l’alimentation des personnes touchées par des chocs. Mais la baisse de cette aide menace leur capacité à couvrir leurs besoins, car leurs moyens de vivre sont très faibles. La suite des repas scolaires est incertaine : le plan de transfert du projet McGovern-Dole a été jugé trop ambitieux.",
+        "recommandations": "L’évaluation fait 6 recommandations : 5 stratégiques et une opérationnelle. Concentrer l’action du PAM sur les zones les plus touchées par l’insécurité alimentaire. Renforcer les capacités nationales. Développer des partenariats entre plusieurs secteurs. Redéfinir l’apport du PAM pour aider les populations à résister aux chocs. Mieux planifier la recherche de financements. Renforcer le suivi pour mieux mesurer les résultats. Ce sont des conseils, pas des actions déjà réalisées.",
+        "contact": "L’évaluation a été réalisée par une équipe indépendante, à la demande et sous la direction du Bureau de l’évaluation du PAM. Le rapport nomme la Directrice de l’évaluation du PAM comme coordonnatrice responsable. Contact non précisé dans le rapport pour le public en Côte d’Ivoire."
+      },
+      "reperes": {
+        "resultat": [
+          "methode-3",
+          "resume-cantines",
+          "resume-crises",
+          "resume-couverture"
+        ],
+        "contexte": [
+          "resume-plan",
+          "resume-objet"
+        ],
+        "chiffres": [
+          "consommation-27"
+        ],
+        "limites": [
+          "resume-couverture",
+          "resume-crises",
+          "resume-cantines"
+        ],
+        "recommandations": [
+          "resume-recommandations"
+        ],
+        "contact": [
+          "methode-3",
+          "coordonnateurs"
+        ]
+      },
+      "tracabilite": [
+        {
+          "element": "Évaluation indépendante",
+          "passage": "methode-3 (p. 4)",
+          "reformulation": "Selon cette évaluation indépendante…",
+          "a_verifier": ""
+        },
+        {
+          "element": "Repas scolaires : résultats intermédiaires positifs, pas d’effet notable sur la lecture ni la sécurité alimentaire",
+          "passage": "resume-cantines (p. 2)",
+          "reformulation": "Résultat principal et limites",
+          "a_verifier": "Vérifier que « pas d’effet notable » n’est pas lu comme « aucun effet prouvé »."
+        },
+        {
+          "element": "Réponse aux crises efficace, résultats limités par les ressources",
+          "passage": "resume-crises (p. 2)",
+          "reformulation": "Le PAM a bien fait face aux crises…",
+          "a_verifier": ""
+        },
+        {
+          "element": "Zones les plus touchées mal couvertes ; sous-financement",
+          "passage": "resume-couverture (p. 2)",
+          "reformulation": "Résultat principal et limites",
+          "a_verifier": ""
+        },
+        {
+          "element": "Période et objet de l’évaluation",
+          "passage": "resume-objet (p. 1)",
+          "reformulation": "Janvier 2019 à juin 2024",
+          "a_verifier": ""
+        },
+        {
+          "element": "Objectif du plan ; sept régions",
+          "passage": "resume-plan (p. 1)",
+          "reformulation": "Contexte",
+          "a_verifier": "« acteurs ivoiriens » reformule « institutions et acteurs nationaux »."
+        },
+        {
+          "element": "Consommation alimentaire 2021 et 2024 (77/80 %, 85/88 %)",
+          "passage": "consommation-27 (p. 11)",
+          "reformulation": "Chiffres clés",
+          "a_verifier": "Le groupe de traitement est celui couvert par le projet McGovern-Dole (§26, hors passages retenus)."
+        },
+        {
+          "element": "Six recommandations",
+          "passage": "resume-recommandations (p. 2)",
+          "reformulation": "Recommandations",
+          "a_verifier": "« Résilience » reformulé en « résister aux chocs » : à valider."
+        },
+        {
+          "element": "Responsable de l’évaluation",
+          "passage": "coordonnateurs (p. 1)",
+          "reformulation": "Contact",
+          "a_verifier": "Les adresses électroniques personnelles de la page 1 ne sont pas reprises."
+        }
+      ],
+      "ambiguites": [
+        "Le paragraphe 26 (hors passages retenus) précise que les groupes comparés sont les ménages couverts ou non par le projet McGovern-Dole : à vérifier avant publication.",
+        "Le terme « résilience » n’est pas défini dans les passages ; la reformulation « résister aux chocs » demande la validation du relecteur.",
+        "Le rapport ne désigne pas de service à contacter pour le public en Côte d’Ivoire."
+      ]
+    }
+  },
+  "sha256_pdf": "6f0fb4de6ea5acf22222e95d1b644915d93d0e1c6189cc27737f821d06f3a5f9",
+  "langue": "fr",
+  "retrieved_at": "2026-12-03"
+}

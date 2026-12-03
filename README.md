@@ -25,6 +25,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 3000 --no-access-log
 ```
 
 Ouvrir `http://localhost:3000`, puis `/relecture` et saisir la clé de relecture.
+L'atelier liste d'abord les fiches (une par rapport du catalogue qui a un `summary_key`) ;
+chacune s'ouvre à `/relecture?fiche={clé}` et se publie à `/f/{clé}`, indépendamment des autres.
 L'atelier pose une question par écran : la fiche dit-elle la même chose que le rapport ?
 Corriger si nécessaire, expliquer les chiffres signalés, donner un surnom, confirmer, puis
 publier ou refuser. La note des constats est la plus basse entre résultat et points d'attention.
@@ -35,14 +37,31 @@ En mode ouvert (`OPEN_PROTOTYPE=true`), les visiteurs de cette instance peuvent 
 exporter le journal et publier après la grille de relecture. Les pseudonymes ne sont pas vérifiés.
 Les comptes et rôles restent une perspective ; ne pas présenter les validations comme officielles.
 
-## Source et limites
+## Sources et limites
 
-PAM Côte d'Ivoire, évaluation à mi-parcours, avril 2025, DE/CICO/2023/012.
-[Page officielle](https://www.wfp.org/publications/cote-divoire-mcgovern-dole-food-education-and-child-nutrition-2021-2026-evaluations).
-`corpus/pam-2025.json` conserve références, passages, faits structurés et proposition.
-Pages PDF 9, 11, 12 ; pages imprimées 10, 12, 13. Ne pas confondre les deux paginations.
+Chaque fiche a son fichier `corpus/{clé}.json` : références, passages recopiés du PDF, faits
+structurés, brouillon, empreinte SHA-256 du PDF et date de téléchargement.
+
+| Fiche | Document | Nature | Brouillon |
+|---|---|---|---|
+| `cantines` | PAM, évaluation à mi-parcours des cantines, avril 2025, DE/CICO/2023/012 | Évaluation | Codex puis Claude, hors application |
+| `strategie-pam` | PAM, évaluation du plan stratégique 2019-2025, WFP/EB.2/2025/6-C/2 | Évaluation indépendante | Claude Opus 5.5, prompt v2, hors application |
+| `eau-assainissement` | UNICEF, le droit à l'eau, l'assainissement et l'hygiène, août 2021 | Analyse de situation | Claude Opus 5.5, prompt v2, hors application |
+| `sante-enfants-femmes` | UNICEF, le droit des enfants et des femmes à la santé, août 2021 | Analyse de situation | Claude Opus 5.5, prompt v2, hors application |
+| `nations-unies-2024` | Nations Unies en Côte d'Ivoire, rapport annuel 2024 | Rapport d'activité | Claude Opus 5.5, prompt v2, hors application |
+
+Les brouillons préparés avec le prompt v2 portent « Brouillon généré par IA — à vérifier », leur
+tableau de traçabilité et leurs ambiguïtés : ils s'affichent dans l'atelier comme pour une génération.
+Un passage peut sauter des morceaux du texte, marqués « […] » ; chaque morceau est recopié tel quel.
+Pages PDF et pages imprimées diffèrent parfois (cantines : PDF 9, 11, 12 ; imprimées 10, 12, 13).
 L'extraction PDF peut contenir des espaces parasites : comparer au PDF lors de la relecture.
-La fiche n'est pas une communication officielle du PAM.
+Aucune fiche n'est une communication officielle de l'organisme concerné.
+
+**Droits de reproduction.** Chaque rapport du catalogue porte un champ `reutilisation` :
+`verifiee`, `a_verifier` ou `permission_requise`. L'atelier affiche l'avertissement et le serveur
+refuse la publication tant que le statut est `permission_requise` (cas de l'UNICEF, dont les
+conditions d'utilisation exigent une autorisation écrite). Une fois l'autorisation obtenue, noter
+sa référence dans `note` et passer le statut à `verifiee`.
 
 ## Génération facultative
 
@@ -80,7 +99,8 @@ Le verrou `requirements-lock.txt` correspond aux versions vérifiées.
 Le test navigateur `scripts/verifier_interface.py` utilise une base temporaire sur le port 3001,
 Playwright et Chromium installé ; il vérifie aussi le mobile à 390 px.
 
-Couverture : brouillons privés, authentification, nombres modifiés, blocages de publication,
+Couverture : fiches multiples (brouillons complets et sans anomalie, publication et retrait
+par fiche, droits de reproduction, migration d'une base à fiche unique), brouillons privés, authentification, nombres modifiés, blocages de publication,
 corrections et nouvelle validation, historique, refus, retrait d'une fiche publiée, génération
 v2 simulée (format, traçabilité, passages inventés), fiche incomplète bloquée, exports,
 indisponibilité API, score SUS.
@@ -106,7 +126,7 @@ Ne pas entrer de données personnelles dans les textes de correction.
 
 ## Prochaines étapes
 
-Faire valider la première fiche, puis mener le test exploratoire décrit dans
+Faire valider les fiches, puis mener le test exploratoire décrit dans
 `docs/protocole-utilisabilite.md`. Ajouter ensuite les autres modules selon les résultats.
 La structure possède une langue `fr` ; langues locales et audio restent à concevoir.
 
@@ -116,7 +136,7 @@ L’accueil `/` référence dix documents publics du PAM, de l’UNICEF et des N
 Recherche insensible aux accents, thèmes, organisme, année de référence, type de document,
 zone et disponibilité de fiche peuvent être combinés. Les filtres sont conservés dans l’URL.
 `/rapports/{id}` affiche la provenance, la période étudiée et les liens officiels.
-`/f/cantines` reste l’accès à la fiche publiée ; l’atelier est inchangé à `/relecture`.
+`/f/{clé}` donne accès à chaque fiche publiée ; l’atelier est à `/relecture`.
 
 Le catalogue est une sélection non exhaustive, pas une collecte automatique de tout Internet.
 `corpus/catalogue.json` est la source éditoriale : une entrée par document, avec URL vérifiée,

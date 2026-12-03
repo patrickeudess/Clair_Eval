@@ -45,11 +45,11 @@ with tempfile.TemporaryDirectory() as tmp:
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto('http://127.0.0.1:3001/f/cantines')
-            page.get_by_role('heading',name='La première fiche arrive bientôt').wait_for()
+            page.get_by_role('heading',name='Cette fiche n’est pas encore publiée').wait_for()
             button=lambda name:page.get_by_role('button',name=name,exact=True)
             fits=lambda:page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            def login():
-                page.goto('http://127.0.0.1:3001/relecture')
+            def login(adresse='/relecture?fiche=cantines'):
+                page.goto('http://127.0.0.1:3001'+adresse)
                 page.locator('#token').fill('qa-ephemeral-token')
                 button('Entrer').click()
                 page.locator('#atelier').wait_for(state='visible')
@@ -58,6 +58,11 @@ with tempfile.TemporaryDirectory() as tmp:
                     page.get_by_label(name,exact=True).check()
                     button('Suivant').click()
             def message(text): page.locator('#message').get_by_text(text,exact=False).wait_for()
+            # Sans fiche choisie : la liste des brouillons, avec les droits de reproduction.
+            login('/relecture')
+            page.get_by_role('heading',name='Choisissez une fiche à vérifier').wait_for()
+            assert page.locator('.liste-fiches li').count()==5
+            assert page.locator('.liste-fiches .droits',has_text='Publication bloquée').count()==2
             login()
             assert page.locator('footer a').inner_text()=='Page d’accueil'
             def visible(selector):

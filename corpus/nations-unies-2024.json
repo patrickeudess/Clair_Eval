@@ -1,0 +1,245 @@
+{
+  "title": "Nations Unies en Côte d’Ivoire : rapport annuel 2024",
+  "report_date": "Rapport sur l’année 2024, publié en 2025",
+  "period": "Année 2024",
+  "url": "https://cotedivoire.un.org/fr/download/189210/299170",
+  "references": "Système des Nations Unies en Côte d’Ivoire, Rapport annuel 2024. Avant-propos (pages imprimées 4-5), § 2.5 et 2.6 (pages 58-62), perspectives (pages 66-67), dernière page.",
+  "nature": "Rapport d’activité des Nations Unies sur leur propre action, pas une évaluation indépendante",
+  "passages": [
+    {
+      "id": "avant-propos",
+      "page_pdf": 3,
+      "page_imprimee": "4-5",
+      "section": "Avant-propos de la Coordonnatrice résidente",
+      "text": "Le Système des Nations Unies en Côte d’Ivoire a soutenu ces transformations à travers son Cadre de Coopération pour le Développement Durable (CCDD) 2021-2025, dont l’impact notable a été confirmé par une évaluation indépendante."
+    },
+    {
+      "id": "avant-propos-efforts",
+      "page_pdf": 3,
+      "page_imprimee": "4-5",
+      "section": "Avant-propos de la Coordonnatrice résidente",
+      "text": "Cependant, des efforts supplémentaires restent indispensables pour accélérer et consolider ces avancées, notamment dans la réduction des inégalités et le renforcement des acquis sociaux."
+    },
+    {
+      "id": "signature",
+      "page_pdf": 3,
+      "page_imprimee": "4-5",
+      "section": "Avant-propos de la Coordonnatrice résidente",
+      "text": "Hélène N’Garnim-Ganga Coordonnatrice Résidente des Nations Unies"
+    },
+    {
+      "id": "lecons",
+      "page_pdf": 30,
+      "page_imprimee": "58-59",
+      "section": "2.5 Évaluations et leçons apprises",
+      "text": "En 2024, l’évaluation du Cadre de Coopération 2021-2025 a mis en lumière des enseignements clés pour renforcer l’efficacité et l’impact des interventions. […] L’implication active, coordonnée et conjointe du Gouvernement, de la société civile, et du SNU s’est révélée essentielle pour maximiser l’impact des interventions. […] La pérennité des actions repose sur l’appropriation des projets par les bénéficiaires. […] L’existence de structures de coordination clairement définies, qui assurent une synergie entre les acteurs, renforcent la cohérence des interventions et facilitent le suivi des engagements pris est nécessaire."
+    },
+    {
+      "id": "recommandations",
+      "page_pdf": 30,
+      "page_imprimee": "58-59",
+      "section": "2.5 Principales recommandations",
+      "text": "L’évaluation a également permis de dégager les recommandations ci-après. […] Favoriser l’appropriation des six transitions clés […] Intégrer la transversalité du genre et de l’inclusivité […] Définir des zones de convergence pour des programmes à fort impact […] Élaborer une stratégie de financement adaptée au statut de pays à revenu intermédiaire […] Renforcer le partenariat avec le secteur privé"
+    },
+    {
+      "id": "ressources",
+      "page_pdf": 31,
+      "page_imprimee": "60-61",
+      "section": "2.6 Aperçu financier et mobilisation des ressources",
+      "text": "Ressources disponibles (en millions d'USD) […] 183,6 m 157,1 m 85,6% […] ressources nécessaires ressources disponibles de la couverture des ressources nécessaires"
+    },
+    {
+      "id": "piliers",
+      "page_pdf": 31,
+      "page_imprimee": "60-61",
+      "section": "2.6 Aperçu financier et mobilisation des ressources",
+      "text": "Par pilier ODD, la majorité des fonds mobilisés, soit 64 %, ont été alloués à des actions en faveur de la population, avec un accent sur le renforcement des services sociaux de base, notamment dans la santé, l’éducation et la protection sociale. Les initiatives en faveur de la prospérité ont reçu 18 % des financements, illustrant l’engagement en faveur du développement économique inclusif et de la création d’emplois. Les programmes liés à la paix et aux partenariats ont bénéficié de 12 % des ressources mobilisées, contribuant aux actions en faveur de la gouvernance, de la cohésion sociale et du renforcement des institutions. Enfin, 7% des financements ont été dédiés aux initiatives environnementales dans le cadre du pilier Planète, en vue de promouvoir la résilience climatique et la gestion durable des ressources naturelles."
+    },
+    {
+      "id": "perspectives",
+      "page_pdf": 34,
+      "page_imprimee": "66-67",
+      "section": "Perspectives 2025",
+      "text": "Dans un contexte de raréfaction des ressources disponibles, le défi du financement s’annonce particulièrement crucial."
+    },
+    {
+      "id": "adresse",
+      "page_pdf": 36,
+      "page_imprimee": null,
+      "section": "Dernière page",
+      "text": "Abidjan - Plateau, Av. Marchand, Rue Gourgas […] rcs-civ@un.org cotedivoire.un.org/fr"
+    }
+  ],
+  "passages_par_champ": {
+    "resultat": [
+      "avant-propos"
+    ],
+    "contexte": [
+      "avant-propos",
+      "lecons"
+    ],
+    "chiffres": [
+      "ressources",
+      "piliers"
+    ],
+    "limites": [
+      "avant-propos",
+      "avant-propos-efforts",
+      "perspectives"
+    ],
+    "recommandations": [
+      "recommandations",
+      "lecons"
+    ],
+    "contact": [
+      "signature",
+      "adresse"
+    ]
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "type": "finances",
+      "valeur": "183.6",
+      "unite": "millions d’USD de ressources nécessaires",
+      "periode": "2024",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "ressources"
+    },
+    {
+      "id": "F2",
+      "type": "finances",
+      "valeur": "157.1",
+      "unite": "millions d’USD de ressources disponibles",
+      "periode": "2024",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "ressources"
+    },
+    {
+      "id": "F3",
+      "type": "finances",
+      "valeur": "64 %",
+      "unite": "des fonds mobilisés pour le pilier Population",
+      "champs": [
+        "chiffres"
+      ],
+      "source": "piliers"
+    },
+    {
+      "id": "F4",
+      "type": "recommandation",
+      "valeur": 6,
+      "unite": "transitions clés",
+      "champs": [
+        "recommandations"
+      ],
+      "source": "recommandations"
+    }
+  ],
+  "brouillon": {
+    "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention : ce rapport est le bilan que les Nations Unies font de leur propre action ; il ne présente qu’un court résumé de cette évaluation.",
+    "contexte": "Les Nations Unies présentent chaque année leur action en Côte d’Ivoire. Ce rapport porte sur l’année 2024. Leur action suit un Cadre de coopération pour le développement durable (CCDD), prévu pour 2021-2025. En 2024, ce cadre a été évalué.",
+    "chiffres": "Montants en millions de dollars américains pour 2024 : 183,6 étaient nécessaires et 157,1 étaient disponibles, soit 85,6 % des besoins. 64 % des fonds mobilisés sont allés aux actions pour la population (santé, éducation, protection sociale). 18 % sont allés à la prospérité, 12 % à la paix et aux partenariats, et 7 % à l’environnement (pilier Planète).",
+    "limites": "Ce document est un rapport d’activité écrit par les Nations Unies elles-mêmes. Ce n’est pas une évaluation indépendante. Il affirme que l’impact a été confirmé par une évaluation indépendante, mais cette fiche ne s’appuie que sur le résumé qu’en donne le rapport. Le rapport reconnaît que des efforts restent indispensables, notamment pour réduire les inégalités. Il prévoit aussi un financement plus difficile, car les ressources disponibles se raréfient.",
+    "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs ; d’intégrer le genre et l’inclusion dans les programmes ; de concentrer les efforts sur des zones choisies pour un plus fort impact ; de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire ; de renforcer le partenariat avec le secteur privé. Elle retient aussi des leçons : associer le Gouvernement, la société civile et les Nations Unies ; avoir une coordination claire ; faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
+    "contact": "Le rapport est signé par la Coordonnatrice résidente des Nations Unies en Côte d’Ivoire. Adresse indiquée dans le rapport : Abidjan - Plateau, avenue Marchand, rue Gourgas. Courriel : rcs-civ@un.org. Site : cotedivoire.un.org/fr."
+  },
+  "brouillon_origine": {
+    "modele": "Claude Opus 5.5 (claude-opus-5-5), dans Claude Code, hors application — sans appel API",
+    "prompt": "v2",
+    "brut": {
+      "statut": "Brouillon généré par IA — à vérifier",
+      "fiche": {
+        "resultat": "Selon ce rapport annuel des Nations Unies, leur cadre de coopération avec la Côte d’Ivoire pour 2021-2025 a eu un impact notable, « confirmé par une évaluation indépendante ». Attention : ce rapport est le bilan que les Nations Unies font de leur propre action ; il ne présente qu’un court résumé de cette évaluation.",
+        "contexte": "Les Nations Unies présentent chaque année leur action en Côte d’Ivoire. Ce rapport porte sur l’année 2024. Leur action suit un Cadre de coopération pour le développement durable (CCDD), prévu pour 2021-2025. En 2024, ce cadre a été évalué.",
+        "chiffres": "Montants en millions de dollars américains pour 2024 : 183,6 étaient nécessaires et 157,1 étaient disponibles, soit 85,6 % des besoins. 64 % des fonds mobilisés sont allés aux actions pour la population (santé, éducation, protection sociale). 18 % sont allés à la prospérité, 12 % à la paix et aux partenariats, et 7 % à l’environnement (pilier Planète).",
+        "limites": "Ce document est un rapport d’activité écrit par les Nations Unies elles-mêmes. Ce n’est pas une évaluation indépendante. Il affirme que l’impact a été confirmé par une évaluation indépendante, mais cette fiche ne s’appuie que sur le résumé qu’en donne le rapport. Le rapport reconnaît que des efforts restent indispensables, notamment pour réduire les inégalités. Il prévoit aussi un financement plus difficile, car les ressources disponibles se raréfient.",
+        "recommandations": "Selon le rapport, l’évaluation recommande de faire adopter les 6 transitions clés par les acteurs ; d’intégrer le genre et l’inclusion dans les programmes ; de concentrer les efforts sur des zones choisies pour un plus fort impact ; de préparer une stratégie de financement adaptée au statut de pays à revenu intermédiaire ; de renforcer le partenariat avec le secteur privé. Elle retient aussi des leçons : associer le Gouvernement, la société civile et les Nations Unies ; avoir une coordination claire ; faire en sorte que les bénéficiaires s’approprient les projets pour qu’ils durent. Ce sont des conseils, pas des décisions prises.",
+        "contact": "Le rapport est signé par la Coordonnatrice résidente des Nations Unies en Côte d’Ivoire. Adresse indiquée dans le rapport : Abidjan - Plateau, avenue Marchand, rue Gourgas. Courriel : rcs-civ@un.org. Site : cotedivoire.un.org/fr."
+      },
+      "reperes": {
+        "resultat": [
+          "avant-propos"
+        ],
+        "contexte": [
+          "avant-propos",
+          "lecons"
+        ],
+        "chiffres": [
+          "ressources",
+          "piliers"
+        ],
+        "limites": [
+          "avant-propos",
+          "avant-propos-efforts",
+          "perspectives"
+        ],
+        "recommandations": [
+          "recommandations",
+          "lecons"
+        ],
+        "contact": [
+          "signature",
+          "adresse"
+        ]
+      },
+      "tracabilite": [
+        {
+          "element": "Impact « confirmé par une évaluation indépendante »",
+          "passage": "avant-propos (p. 4-5)",
+          "reformulation": "Résultat principal entre guillemets, attribué au rapport",
+          "a_verifier": "Affirmation des Nations Unies elles-mêmes : ne pas la présenter comme un constat de Clair_Eval."
+        },
+        {
+          "element": "Cadre de coopération 2021-2025 évalué en 2024",
+          "passage": "lecons (p. 58-59)",
+          "reformulation": "Contexte",
+          "a_verifier": ""
+        },
+        {
+          "element": "Ressources 183,6 / 157,1 millions USD, 85,6 %",
+          "passage": "ressources (p. 60-61)",
+          "reformulation": "Chiffres",
+          "a_verifier": "Chiffres lus dans un graphique ; l’unité (millions d’USD) vient de la légende du graphique voisin. Lecture à vérifier sur l’original."
+        },
+        {
+          "element": "Répartition 64 / 18 / 12 / 7 %",
+          "passage": "piliers (p. 60-61)",
+          "reformulation": "Chiffres",
+          "a_verifier": ""
+        },
+        {
+          "element": "Efforts supplémentaires ; raréfaction des ressources",
+          "passage": "avant-propos-efforts, perspectives",
+          "reformulation": "Limites",
+          "a_verifier": ""
+        },
+        {
+          "element": "Recommandations et leçons de l’évaluation",
+          "passage": "recommandations, lecons (p. 58-59)",
+          "reformulation": "Recommandations",
+          "a_verifier": "Texte mis en page en colonnes : ordre des leçons à vérifier."
+        },
+        {
+          "element": "Signataire et adresse",
+          "passage": "signature, adresse",
+          "reformulation": "Contact",
+          "a_verifier": ""
+        }
+      ],
+      "ambiguites": [
+        "C’est un rapport d’activité : l’évaluation indépendante citée n’est pas jointe ; sa référence n’est pas donnée dans les passages retenus.",
+        "Les montants de ressources sont lus dans un graphique (« 183,6 m », « 157,1 m ») : lecture à vérifier sur l’original.",
+        "Le tableau de la page 62 donne aussi un taux de décaissement de 78 % : non repris, à ajouter si le relecteur le juge utile.",
+        "La date exacte de publication n’est pas indiquée dans le document."
+      ]
+    }
+  },
+  "sha256_pdf": "5afcbf360b71eafc6f2bd91e471942dca9dcbd046e463d17e3709b2156a39f0b",
+  "langue": "fr",
+  "retrieved_at": "2026-12-03"
+}

@@ -1,4 +1,6 @@
 // Atelier guidé : une question par écran. Les règles de publication restent côté serveur.
+// Fiche choisie dans l'adresse (?fiche=…) ; sans elle, l'atelier propose la liste des fiches.
+const FICHE = new URLSearchParams(location.search).get('fiche');
 let token = '', donnees = null, current = null, etape = 'debut', enCorrection = false, openPrototype = false;
 const $ = s => document.querySelector(s), champs = ORDRE;
 // Une réponse ne vaut que pour le texte exact qui a été comparé.
@@ -49,18 +51,46 @@ const anomalies = () => {
 };
 const etapes = () => ['debut', ...champs, ...(anomalies().length ? ['nombres'] : []), 'decision'];
 
+const DROITS = {
+  a_verifier: 'Droits de reproduction à vérifier avant de publier.',
+  permission_requise: 'Publication bloquée : l’organisme exige une autorisation écrite pour reproduire ce rapport.',
+};
+function ouvrirAtelier() {
+  $('#login')?.remove();
+  $('#atelier').hidden = false;
+  $('#logout').hidden = openPrototype;
+}
+// Sans fiche choisie : la liste, chaque fiche avec son état et ses droits. Rend false : rien d'autre à afficher.
+async function choisir() {
+  const { fiches } = await (await api('/api/fiches')).json();
+  ouvrirAtelier();
+  $('#progres').hidden = true;
+  document.querySelector('.outils').hidden = true;
+  const liste = el('ul', '', 'liste-fiches');
+  for (const f of fiches) {
+    const li = el('li');
+    li.append(lien(fr(f.titre), '/relecture?fiche=' + encodeURIComponent(f.cle)),
+      el('p', f.organisation + ' · ' + (f.publiee ? 'publiée (version ' + f.publiee + ')' : 'à vérifier'), 'meta'));
+    if (DROITS[f.reutilisation.statut]) li.append(el('p', DROITS[f.reutilisation.statut], 'droits'));
+    liste.append(li);
+  }
+  $('#etape').replaceChildren(el('h1', 'Choisissez une fiche à vérifier'),
+    el('p', 'Chaque fiche est un brouillon préparé par l’IA. Rien n’est public avant votre décision.'), liste);
+  return false;
+}
+
 async function load() {
-  donnees = await (await api('/api/atelier')).json();
+  if (!FICHE) return choisir();
+  donnees = await (await api('/api/atelier?fiche=' + encodeURIComponent(FICHE))).json();
   current = donnees.versions[0];
   // Versions enregistrées avant ce réglage : utiliser celui du corpus actuel.
   current.source.passages_par_champ ??= donnees.passages_par_champ;
   enCorrection = false;
-  $('#login')?.remove();
-  $('#atelier').hidden = false;
-  $('#logout').hidden = openPrototype;
+  ouvrirAtelier();
   $('#accueil').textContent = donnees.published_version ? 'Lire la fiche publiée' : 'Page d’accueil';
-  $('#accueil').href = donnees.published_version ? '/f/cantines' : '/';
+  $('#accueil').href = donnees.published_version ? '/f/' + FICHE : '/';
   outils();
+  return true;
 }
 function aller(vers, deplacer = true) {
   Voix.stop();
@@ -101,6 +131,9 @@ function debut() {
   for (const t of ['Lisez le texte de la fiche.', 'Comparez-le avec le rapport.', 'Dites si c’est pareil.']) liste.append(el('li', t));
   const retour = [el('h1', publiee ? 'Cette fiche est publiée' : 'Vérifiez une fiche'),
     el('p', current.source.title, 'sujet')];
+  const droits = donnees.reutilisation;
+  if (DROITS[droits?.statut]) retour.push(el('p', DROITS[droits.statut] + (droits.note ? ' ' + droits.note : ''), 'avis'));
+  if (current.source.nature) retour.push(el('p', 'Type de document : ' + current.source.nature + '.'));
   if (refusee) retour.push(el('p', 'Cette version a déjà été refusée. Vous pouvez la corriger.'));
   retour.push(liste, el('p', 'Il y a ' + champs.length + ' questions, puis votre décision.'));
   const trace = tracabilite(current);
@@ -112,7 +145,8 @@ function debut() {
   const manquantes = champs.filter(c => !(current.content[c] || '').trim());
   if (manquantes.length) retour.push(el('p', 'Cette version date d’avant la fiche en six parties. À compléter : ' + manquantes.map(c => PARTIES[c].court.toLowerCase()).join(', ') + '.'));
   const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
-  if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/cantines'; actions.append(a); }
+  if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/' + FICHE; actions.append(a); }
+  actions.append(lien('Choisir une autre fiche', '/relecture', 'discret'));
   if (!donnees.published_version) return [...retour, actions];
   // Une fiche publiée peut toujours être retirée, même pendant qu'une correction attend d'être relue.
   const alerte = el('div', '', 'retirer');
@@ -316,7 +350,7 @@ function retrait() {
     if (saisie.motif.trim().length < 20) { motif.focus({ preventScroll: true }); message('Expliquez le problème en une phrase (20 caractères minimum).', false, l2); return; }
     valider.disabled = true;
     try {
-      await api('/api/retirer', 'POST', { pseudonyme: saisie.pseudo.trim(), motif: saisie.motif.trim() });
+      await api('/api/retirer', 'POST', { pseudonyme: saisie.pseudo.trim(), motif: saisie.motif.trim(), fiche: FICHE });
       saisie.motif = '';
       await load();
       etape = 'retiree';
@@ -335,7 +369,7 @@ function retiree() {
 function fin() {
   const publiee = donnees.published_version === current.id && donnees.reviews[0]?.payload.decision === 'publier';
   const actions = bas();
-  if (publiee) { const a = el('a', 'Voir la fiche', 'bouton'); a.href = '/f/cantines'; actions.append(a); }
+  if (publiee) { const a = el('a', 'Voir la fiche', 'bouton'); a.href = '/f/' + FICHE; actions.append(a); }
   actions.append(bouton('Revenir au début', () => aller('debut'), 'secondaire'));
   return [el('h1', publiee ? 'C’est fait. La fiche est publiée.' : 'C’est noté. La fiche est refusée.'),
     el('p', publiee ? 'Tout le monde peut la lire. Merci !' : 'Rien de nouveau n’est publié. Merci pour votre vérification.'), actions];
@@ -394,13 +428,13 @@ function outils() {
 $('#login').addEventListener('submit', async e => {
   e.preventDefault();
   token = $('#token').value;
-  try { await load(); message(''); aller('debut'); } catch (err) { token = ''; message(err.message); }
+  try { if (await load()) aller('debut'); message(''); } catch (err) { token = ''; message(err.message); }
 });
 $('#logout').onclick = () => { token = ''; location.reload(); };
 $('#generate').onclick = async () => {
   if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.', false, $('.outils .actions')); return; }
   $('#generate').disabled = true;
-  try { await api('/api/generer', 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message, false, $('.outils .actions')); } finally { $('#generate').disabled = false; }
+  try { await api('/api/generer?fiche=' + encodeURIComponent(FICHE), 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message, false, $('.outils .actions')); } finally { $('#generate').disabled = false; }
 };
 for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
   try {
@@ -416,6 +450,6 @@ for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
     const r = await fetch('/api/config');
     if (!r.ok) throw Error('La page ne s’ouvre pas. Rechargez-la.');
     openPrototype = (await r.json()).open_prototype;
-    if (openPrototype) { await load(); aller('debut', false); } else $('#login').hidden = false;
+    if (openPrototype) { if (await load()) aller('debut', false); } else $('#login').hidden = false;
   } catch (err) { message(err.message); }
 })();
