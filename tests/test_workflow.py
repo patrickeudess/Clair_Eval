@@ -3,7 +3,7 @@ import re
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
-from app.main import ROOT, create_app, check, numbers
+from app.main import ROOT, create_app, check, numbers, CHECKLIST, sentences
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
@@ -15,7 +15,7 @@ def client(tmp_path, monkeypatch):
 AUTH={'Authorization':'Bearer test-only-token'}
 def atelier(c): return c.get('/api/atelier',headers=AUTH).json()
 def review(**updates):
-    return dict(pseudonyme='Testeur A',chiffres=2,constats=2,recommandations=2,erreurs_graves=[],justification_nombres='Les écarts correspondent à la numérotation des paragraphes sources.',confirmation_sources=True,decision='publier')|updates
+    return dict(checklist={k:'verifie' for k in CHECKLIST},pseudonyme='Testeur A',chiffres=2,constats=2,recommandations=2,erreurs_graves=[],justification_nombres='Les écarts correspondent à la numérotation des paragraphes sources.',confirmation_sources=True,decision='publier')|updates
 
 def test_no_draft_leak(client):
     assert client.get('/api/publication').json()=={'published':False}
@@ -39,7 +39,7 @@ def test_publish_correct_and_revalidate(client):
     assert original['published'] and original['mention']=='relue par une personne'
     content=atelier(client)['versions'][0]['content']
     content['resultat']='Une correction humaine qui nécessite une nouvelle validation.'
-    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Reformulation du résultat.'}).json()['version']==2
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Reformulation du résultat.', 'citations':{f:[current_source()['passages_par_champ'][f] for _ in sentences(t)] for f,t in content.items()}}).json()['version']==2
     assert client.get('/api/publication').json()==original
     assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==409
     assert client.post('/api/versions/2/relire',headers=AUTH,json=review()).status_code==200
@@ -84,7 +84,7 @@ def test_open_prototype_keeps_review_gate(tmp_path, monkeypatch):
 def test_accents_preserved(client):
     version=atelier(client)['versions'][0]
     assert version['source']['title']=='Cantines scolaires en Côte d’Ivoire : évaluation à mi-parcours'
-    assert 'Tu rédiges une proposition NON VALIDÉE' in version['prompt']
+    assert 'brouillon à vérifier par une personne' in version['prompt']
 
 
 def test_every_question_offers_all_marks():
@@ -141,7 +141,7 @@ def test_initial_draft_has_no_anomaly_and_every_number_is_placed():
 def test_moved_number_needs_justification(client):
     content=atelier(client)['versions'][0]['content']
     content['resultat']+=' Les écoles ont reçu vingt-cinq jours de repas.'
-    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre déplacé pour tester.'}).status_code==200
+    assert client.post('/api/versions/1/corriger',headers=AUTH,json={'content':content,'correction':'Chiffre déplacé pour tester.', 'citations':{f:[current_source()['passages_par_champ'][f] for _ in sentences(t)] for f,t in content.items()}}).status_code==200
     c=atelier(client)['versions'][0]['checks']
     assert c['deplaces']==[{'nombre':'25','champ':'resultat','attendus':['chiffres']}]
     assert not (c['manquants'] or c['nouveaux'])

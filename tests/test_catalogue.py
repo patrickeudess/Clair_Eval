@@ -24,7 +24,8 @@ def test_catalogue_provenance_and_routes(tmp_path):
 def test_status_follows_real_publication(tmp_path,monkeypatch):
     monkeypatch.setenv('OPEN_PROTOTYPE','true')
     c=TestClient(create_app(tmp_path/'catalogue.sqlite'))
-    review={'pseudonyme':'Test','chiffres':2,'constats':2,'recommandations':2,'confirmation_sources':True,'decision':'publier'}
+    from app.main import CHECKLIST
+    review={'checklist':{k:'verifie' for k in CHECKLIST},'pseudonyme':'Test','chiffres':2,'constats':2,'recommandations':2,'confirmation_sources':True,'decision':'publier'}
     assert c.post('/api/versions/1/relire',json=review).status_code==200
     reports=c.get('/api/catalogue').json()['reports']
     assert [r['id'] for r in reports if r['summary_status']=='available']==['cantines-2025']

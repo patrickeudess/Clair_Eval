@@ -48,3 +48,19 @@ si cette clé manque, il reste inaccessible. Un oubli de configuration ne permet
 - Les outils avancés (exports, faits, versions) sont regroupés dans « Plus d’options ».
 - Les passages liés à chaque champ sont un choix éditorial à valider par les relecteurs.
 - Cette simplicité reste à vérifier avec des personnes peu à l’aise avec l’écrit.
+
+## Deux parcours et reformulation fidèle (décembre 2026)
+
+Le cadrage ultérieur remplace le périmètre initial à une fiche : dépôt de PDF texte et plusieurs
+dossiers indépendants, tout en conservant les anciennes données. La lecture devient continue,
+sans question obligatoire. Les quiz, commentaires et statistiques restent hors de cette version.
+
+Le déposant sélectionne et vérifie des pages extraites ; le PDF original demeure accessible via
+son lien public. Les sources sont associées phrase par phrase. Les anciennes associations de
+rubriques servent de préremplissage, pas de preuve automatique de fidélité. Les modifications
+invalident la relecture du navigateur ; le serveur exige une décision sur la version la plus récente.
+
+La grille finale couvre aussi les acteurs, réserves et recommandations. Une conversion en fréquence
+n'est pas systématique. L'émetteur officiel du rapport est distinct de la personne relisant la fiche ;
+aucune validation institutionnelle n'est revendiquée. Le prompt v2 reste une proposition méthodologique
+à tester, sans garantie de compréhension. Le texte partagé garde les limites et références.

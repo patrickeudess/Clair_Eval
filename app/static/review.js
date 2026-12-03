@@ -1,3 +1,5 @@
+const reportId = new URLSearchParams(location.search).get('report_id') || 'cantines';
+const ficheURL = '/f/' + encodeURIComponent(reportId);
 // Atelier guidé : une question par écran. Les règles de publication restent côté serveur.
 let token = '', donnees = null, current = null, etape = 'debut', enCorrection = false, openPrototype = false;
 const $ = s => document.querySelector(s), champs = Object.keys(CHAMPS);
@@ -14,7 +16,7 @@ const ERREURS = {
   'recommandation inventée': 'Un conseil est inventé',
   'autre erreur grave': 'Une autre erreur grave',
 };
-const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false }; };
+const nettoyer = () => { reponses = {}; saisie = { pseudo: saisie.pseudo || '', justification: '', confirme: false, checklist: {} }; };
 nettoyer();
 
 const avis = $('#message');
@@ -29,6 +31,7 @@ function message(text, ok = false, cible = null) {
 async function api(path, method = 'GET', body) {
   let r;
   try {
+    path += (path.includes('?') ? '&' : '?') + 'report_id=' + encodeURIComponent(reportId);
     r = await fetch(path, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch { throw Error('Pas de connexion. Vérifiez votre réseau, puis réessayez.'); }
   if (!r.ok) {
@@ -59,7 +62,7 @@ async function load() {
   $('#atelier').hidden = false;
   $('#logout').hidden = openPrototype;
   $('#accueil').textContent = donnees.published_version ? 'Lire la fiche publiée' : 'Page d’accueil';
-  $('#accueil').href = donnees.published_version ? '/f/cantines' : '/';
+  $('#accueil').href = donnees.published_version ? ficheURL : '/';
   outils();
 }
 function aller(vers, deplacer = true) {
@@ -98,12 +101,12 @@ function debut() {
   const refusee = !publiee && donnees.reviews.some(r => r.version_id === current.id && r.payload.decision === 'refuser');
   const liste = el('ol', '', 'consignes');
   for (const t of ['Lisez le texte de la fiche.', 'Comparez-le avec le rapport.', 'Dites si c’est pareil.']) liste.append(el('li', t));
-  const retour = [el('h1', publiee ? 'Cette fiche est publiée' : 'Vérifiez une fiche'),
+  const retour = [el('h1', publiee ? 'Cette fiche est publiée' : 'Préparer et vérifier une fiche'),
     el('p', current.source.title, 'sujet')];
   if (refusee) retour.push(el('p', 'Cette version a déjà été refusée. Vous pouvez la corriger.'));
-  retour.push(liste, el('p', 'Il y a 4 questions, puis votre décision.'));
+  retour.push(el('p', 'Brouillon — à vérifier. Corrigez le texte et ses sources avant de remplir la liste finale de fidélité.'), liste, el('p', 'Comparez les quatre rubriques au rapport. Chaque phrase doit avoir une source.'));
   const actions = bas(bouton(publiee ? 'Vérifier à nouveau' : 'Commencer', () => aller('resultat')));
-  if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = '/f/cantines'; actions.append(a); }
+  if (publiee) { const a = el('a', 'Voir la fiche publiée', 'bouton secondaire'); a.href = ficheURL; actions.append(a); }
   return [...retour, actions];
 }
 
@@ -182,21 +185,36 @@ function correction(c) {
   const [l1, texte] = champTexte('nouveau-texte', 'Écrivez le bon texte', initial);
   const [l2, pourquoi] = champTexte('pourquoi', 'Pourquoi ce changement ?', '', 'input');
   texte.rows = 9;
+  const sources = el('div');
+  let selected = current.source.citations?.[c] || phrases(initial).map(() => current.source.passages_par_champ?.[c] || []);
+  function citationsEditor() {
+    sources.replaceChildren(el('h3', 'Une source pour chaque phrase'));
+    phrases(texte.value).forEach((sentence, index) => {
+      const field = el('fieldset'); field.append(el('legend', sentence));
+      selected[index] ||= [];
+      for (const passage of current.source.passages) {
+        const label = el('label'), input = el('input'); input.type = 'checkbox'; input.checked = selected[index].includes(passage.id);
+        input.onchange = () => { selected[index] = [...field.querySelectorAll('input:checked')].map(i => i.value); };
+        input.value = passage.id; label.append(input, el('span', passage.section + ' — page PDF ' + passage.page_pdf)); field.append(label);
+      }
+      sources.append(field);
+    });
+  }
+  texte.oninput = () => { selected = phrases(texte.value).map(() => []); citationsEditor(); };
+  citationsEditor();
   const envoyer = el('button', 'Enregistrer');
-  form.append(l1, texte, l2, pourquoi, bas(bouton('Annuler', () => { enCorrection = false; afficher(); }, 'secondaire'), envoyer));
+  form.append(l1, texte, sources, l2, pourquoi, bas(bouton('Annuler', () => { enCorrection = false; afficher(); }, 'secondaire'), envoyer));
   form.onsubmit = async e => {
     e.preventDefault();
-    if (texte.value.trim() === initial.trim()) { message('Le texte n’a pas changé. Modifiez-le, ou touchez Annuler.', false, l1); return; }
     if (texte.value.trim().length < 10) { message('Le texte est trop court.', false, l1); return; }
     if (pourquoi.value.trim().length < 5) { pourquoi.focus({ preventScroll: true }); message('Dites en quelques mots pourquoi vous changez le texte.', false, l2); return; }
     envoyer.disabled = true;
     try {
-      await api('/api/versions/' + current.id + '/corriger', 'POST', { content: { ...current.content, [c]: texte.value }, correction: pourquoi.value });
-      saisie.justification = '';
-      saisie.confirme = false;
+      await api('/api/versions/' + current.id + '/corriger', 'POST', { content: { ...current.content, [c]: texte.value }, correction: pourquoi.value, citations: { ...Object.fromEntries(champs.map(f => [f, current.source.citations?.[f] || phrases(current.content[f]).map(() => current.source.passages_par_champ?.[f] || [])])), [c]: selected.slice(0, phrases(texte.value).length) } });
+      nettoyer();
       await load();
-      afficher();
-      message('Correction enregistrée. Répondez maintenant à la question.', true);
+      aller('debut');
+      message('Correction enregistrée. La nouvelle version doit être relue entièrement.', true);
     } catch (err) { message(err.message); envoyer.disabled = false; }
   };
   return form;
@@ -220,7 +238,8 @@ function decision() {
   }
   const problemes = champs.filter(c => reponse(c).note < 2);
   const nombresFlous = anomalies().length && saisie.justification.trim().length < 20;
-  const possible = !problemes.length && !nombresFlous;
+  const sourcesManquantes = champs.some(f => { const refs = current.source.citations?.[f] || phrases(current.content[f]).map(() => current.source.passages_par_champ?.[f] || []); return refs.length !== phrases(current.content[f]).length || refs.some(r => !r.length); });
+  const possible = !problemes.length && !nombresFlous && !sourcesManquantes;
   const resume = el('ul', '', 'resume');
   for (const c of champs) {
     const li = el('li'), [, texte, cls] = NOTES.find(n => n[0] === reponse(c).note);
@@ -229,6 +248,7 @@ function decision() {
     resume.append(li);
   }
   const contenu = [el('h1', possible ? 'Publier cette fiche ?' : 'La fiche n’est pas prête'), resume];
+  if (sourcesManquantes) contenu.push(el('p', 'Associez un passage source à chaque phrase avec « Revoir », puis « Corriger ce texte ».'));
   if (nombresFlous) {
     const p = el('p', 'Un chiffre n’est pas expliqué. ');
     p.append(bouton('Expliquer le chiffre', () => aller('nombres'), 'discret'));
@@ -251,7 +271,19 @@ function decision() {
     i.checked = saisie.confirme;
     i.onchange = () => { saisie.confirme = i.checked; };
     l.append(i, el('span', 'J’ai bien comparé la fiche avec le rapport : les dates, les personnes et les limites.'));
-    contenu.push(l, el('p', 'Après publication, tout le monde pourra lire la fiche.'));
+    const controle = el('fieldset'); controle.id = 'checklist'; controle.append(el('legend', 'Contrôle final de fidélité — obligatoire'));
+    const labels = {nombres: 'Chiffres : valeurs, unités, périodes et populations sont fidèles.', pourcentages: 'Les fréquences conservent le pourcentage, la population et les arrondis.', realisation: 'Une réalisation n’est pas présentée comme une utilisation ou un effet.', causalite: 'Les liens de cause à effet respectent ce que le rapport permet d’affirmer.', sources: 'Chaque phrase renvoie à un passage qui la justifie ; aucun fait ni exemple n’est ajouté.', acteurs: 'Les acteurs, territoires et responsabilités sont conservés.', reserves: 'Les limites, incertitudes et résultats négatifs sont conservés.', recommandations: 'Les recommandations et leurs conditions ne sont pas présentées comme des actions réalisées.'};
+    for (const [key, text] of Object.entries(labels)) {
+      const label = el('label'), input = el(key === 'pourcentages' ? 'select' : 'input');
+      input.id = 'controle-' + key; label.htmlFor = input.id;
+      if (key === 'pourcentages') {
+        for (const [value, text] of [['', 'Choisir'], ['verifie', 'Conversion vérifiée'], ['sans_objet', 'Sans objet : aucune conversion']]) { const option = el('option', text); option.value = value; input.append(option); }
+        input.value = saisie.checklist[key] || '';
+      } else { input.type = 'checkbox'; input.checked = saisie.checklist[key] === 'verifie'; }
+      input.onchange = () => { saisie.checklist[key] = key === 'pourcentages' ? input.value : input.checked ? 'verifie' : ''; };
+      label.append(input, el('span', text)); controle.append(label);
+    }
+    contenu.push(controle, l, el('p', 'Après publication, tout le monde pourra lire la fiche.'));
     boutons.unshift(bouton('Publier la fiche', () => envoyer('publier')));
   }
   return [...contenu, bas(...boutons)];
@@ -259,6 +291,7 @@ function decision() {
 async function envoyer(choix) {
   if (!/^[\p{L}\p{N}_ -]{2,60}$/u.test(saisie.pseudo.trim())) { $('#pseudo').focus({ preventScroll: true }); message('Écrivez un surnom : 2 lettres ou plus, sans signe spécial.', false, $('label[for=pseudo]')); return; }
   if (choix === 'publier' && !saisie.confirme) { $('#confirmed').focus({ preventScroll: true }); message('Cochez la case pour dire que vous avez bien comparé.', false, $('.confirme')); return; }
+  if (choix === 'publier' && (Object.keys(saisie.checklist).length !== 8 || Object.values(saisie.checklist).some(v => !v))) { message('Complétez les huit points de contrôle.', false, $('#checklist')); return; }
   const boutons = [...$('#etape').querySelectorAll('button')];
   boutons.forEach(b => { b.disabled = true; });
   try {
@@ -271,6 +304,7 @@ async function envoyer(choix) {
       erreurs_graves: [...new Set(champs.flatMap(c => reponse(c).erreurs))],
       justification_nombres: saisie.justification,
       confirmation_sources: saisie.confirme,
+      checklist: saisie.checklist,
       decision: choix,
     });
     nettoyer();
@@ -282,7 +316,7 @@ async function envoyer(choix) {
 function fin() {
   const publiee = donnees.published_version === current.id && donnees.reviews[0]?.payload.decision === 'publier';
   const actions = bas();
-  if (publiee) { const a = el('a', 'Voir la fiche', 'bouton'); a.href = '/f/cantines'; actions.append(a); }
+  if (publiee) { const a = el('a', 'Voir la fiche', 'bouton'); a.href = ficheURL; actions.append(a); }
   actions.append(bouton('Revenir au début', () => aller('debut'), 'secondaire'));
   return [el('h1', publiee ? 'C’est fait. La fiche est publiée.' : 'C’est noté. La fiche est refusée.'),
     el('p', publiee ? 'Tout le monde peut la lire. Merci !' : 'Rien de nouveau n’est publié. Merci pour votre vérification.'), actions];
@@ -321,9 +355,9 @@ $('#login').addEventListener('submit', async e => {
 });
 $('#logout').onclick = () => { token = ''; location.reload(); };
 $('#generate').onclick = async () => {
-  if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.', false, $('.outils .actions')); return; }
+  if (enCorrection) { message('Enregistrez ou annulez votre correction d’abord.', false, $('#generate')); return; }
   $('#generate').disabled = true;
-  try { await api('/api/generer', 'POST'); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message, false, $('.outils .actions')); } finally { $('#generate').disabled = false; }
+  try { await api('/api/generer', 'POST'); nettoyer(); await load(); aller('debut'); message('Une nouvelle version est prête à vérifier.', true); } catch (err) { message(err.message, false, $('#generate')); } finally { $('#generate').disabled = false; }
 };
 for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
   try {
@@ -342,3 +376,10 @@ for (const format of ['json', 'csv']) $('#' + format).onclick = async () => {
     if (openPrototype) { await load(); aller('debut', false); } else $('#login').hidden = false;
   } catch (err) { message(err.message); }
 })();
+
+window.addEventListener('message', async event => {
+  if (event.origin !== location.origin || event.source !== window.opener || event.data?.type !== 'clair-key' || typeof event.data.token !== 'string') return;
+  token = event.data.token;
+  try { await load(); aller('debut'); } catch (err) { token = ''; message(err.message); }
+});
+if (window.opener) window.opener.postMessage('clair-ready', location.origin);
