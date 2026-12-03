@@ -61,7 +61,7 @@ def test_refusal_exports_provider(client):
     assert client.get('/api/export?format=exe',headers=AUTH).status_code==422
 
 def test_pages_security(client):
-    for route in ['/','/relecture','/f/cantines']:
+    for route in ['/','/relecture','/f/cantines','/comment-ca-marche']:
         r=client.get(route)
         assert r.status_code==200 and 'Content-Security-Policy' in r.headers
         assert 'set-cookie' not in r.headers

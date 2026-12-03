@@ -244,6 +244,10 @@ def create_app(db_path=None):
     def home():
         return FileResponse(ROOT / 'app/static/catalogue.html')
 
+    @app.get('/comment-ca-marche')
+    def methode():
+        return FileResponse(ROOT / 'app/static/methode.html')
+
     @app.get('/f/{cle}')
     def page_fiche(cle: str):
         fiche_connue(cle)

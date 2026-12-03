@@ -301,3 +301,22 @@ fieldset input, .confirme input { width: 26px; height: 26px; flex: none; margin:
 .raisons ul { margin: 0 0 8px; padding-left: 20px; }
 .raisons li { margin-block: 6px; }
 .raisons button.discret { color: #5d3700; }
+
+/* Page « Comment ça marche » : un texte lisible, une colonne. */
+.page-methode :is(.barre, main, .pied) { max-width: calc(760px + 2 * var(--marge)); }
+.texte-page section { margin-top: 40px; }
+.texte-page h2 { margin-bottom: 12px; }
+.texte-page p, .texte-page li, .texte-page dd { max-width: 65ch; }
+.parcours { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 20px; }
+.parcours li { counter-increment: etape; position: relative; padding-left: 56px; }
+.parcours li::before { content: counter(etape); position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; background: var(--vert); color: #fff; font-weight: 800; }
+.parcours h3 { margin: 6px 0 4px; }
+.parcours p { margin: 0; }
+.puces { padding-left: 22px; }
+.puces li { margin-block: 6px; }
+.types { margin: 16px 0 0; display: grid; gap: 12px; }
+.types div { padding: 16px 18px; border-radius: var(--rayon); background: var(--surface); border: 1px solid var(--surface-2); }
+.types dt { font-weight: 800; }
+.types dd { margin: 4px 0 0; }
+.methode .bouton.secondaire { margin-top: 20px; }

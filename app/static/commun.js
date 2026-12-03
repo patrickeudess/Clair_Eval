@@ -3,7 +3,7 @@ const CHAMPS = {
   resultat: { court: 'Résultat', question: 'Quel est le résultat ?' },
   chiffres: { court: 'Chiffres', question: 'Quels sont les chiffres ?' },
   limites: { court: 'Attention', question: 'À quoi faut-il faire attention ?' },
-  recommandations: { court: 'Conseils', question: 'Que conseillent les évaluateurs ?' },
+  recommandations: { court: 'Conseils', question: 'Que conseille le rapport ?' },
 };
 // Parties ajoutées par le prompt v2 (annexe 10) : repliées sous les quatre questions.
 const COMPLEMENTS = {

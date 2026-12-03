@@ -136,7 +136,8 @@ L’accueil `/` référence dix documents publics du PAM, de l’UNICEF et des N
 Recherche insensible aux accents, thèmes, organisme, année de référence, type de document,
 zone et disponibilité de fiche peuvent être combinés. Les filtres sont conservés dans l’URL.
 `/rapports/{id}` affiche la provenance, la période étudiée et les liens officiels.
-`/f/{clé}` donne accès à chaque fiche publiée ; l’atelier est à `/relecture`.
+`/f/{clé}` donne accès à chaque fiche publiée ; `/comment-ca-marche` explique la démarche et ses limites.
+L’atelier est à `/relecture`, lien « Espace relecteurs » en pied de page (hors du menu public).
 
 Le catalogue est une sélection non exhaustive, pas une collecte automatique de tout Internet.
 `corpus/catalogue.json` est la source éditoriale : une entrée par document, avec URL vérifiée,
