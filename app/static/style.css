@@ -272,3 +272,7 @@ fieldset input, .confirme input { width: 26px; height: 26px; flex: none; margin:
   .recherche { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Retirer une fiche publiée : séparé des actions de relecture, pour ne pas le toucher par erreur. */
+.retirer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ligne, #d5e0da); }
+.retirer p { margin-bottom: 12px; }

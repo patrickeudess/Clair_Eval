@@ -175,3 +175,31 @@ def test_old_version_is_rechecked_without_rewriting(tmp_path, monkeypatch):
     con=sqlite3.connect(path)
     assert json.loads(con.execute('SELECT checks FROM versions').fetchone()[0])==old_checks
     con.close()
+
+def retrait(**updates):
+    return dict(pseudonyme='Testeur A', motif='Un chiffre du résultat ne correspond pas au rapport.')|updates
+
+def test_withdraw_hides_the_fiche_and_keeps_the_journal(client):
+    assert client.post('/api/retirer',json=retrait()).status_code==401
+    assert client.post('/api/retirer',headers=AUTH,json=retrait()).status_code==409
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==200
+    assert client.post('/api/retirer',headers=AUTH,json=retrait(motif='trop court')).status_code==422
+    assert client.post('/api/retirer',headers=AUTH,json=retrait()).json()=={'retiree':1}
+    public=client.get('/api/publication').json()
+    assert public['published'] is False and public['retiree']['rapport'].startswith('https://')
+    assert 'motif' not in json.dumps(public) and 'Testeur' not in json.dumps(public)
+    cantines=next(r for r in client.get('/api/catalogue').json()['reports'] if r['summary_key'])
+    assert cantines['summary_status']=='pending'
+    d=atelier(client)
+    assert d['published_version'] is None and len(d['versions'])==1 and len(d['reviews'])==1
+    assert d['retraits'][0]['payload']['motif'].startswith('Un chiffre')
+    assert 'retraits' in client.get('/api/export?format=csv',headers=AUTH).text
+    assert client.post('/api/retirer',headers=AUTH,json=retrait()).status_code==409
+
+def test_withdrawn_fiche_can_be_published_again_after_review(client):
+    client.post('/api/versions/1/relire',headers=AUTH,json=review())
+    client.post('/api/retirer',headers=AUTH,json=retrait())
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review(chiffres=1)).status_code==422
+    assert not client.get('/api/publication').json()['published']
+    assert client.post('/api/versions/1/relire',headers=AUTH,json=review()).status_code==200
+    assert client.get('/api/publication').json()['published']

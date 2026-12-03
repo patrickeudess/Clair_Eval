@@ -74,8 +74,17 @@ Le test navigateur `scripts/verifier_interface.py` utilise une base temporaire s
 Playwright et Chromium installé ; il vérifie aussi le mobile à 390 px.
 
 Couverture : brouillons privés, authentification, nombres modifiés, blocages de publication,
-corrections et nouvelle validation, historique, refus, exports, indisponibilité API, score SUS.
+corrections et nouvelle validation, historique, refus, retrait d'une fiche publiée, exports,
+indisponibilité API, score SUS.
 Aucun module de questions-réponses n'est livré ici : le test « hors corpus » sera ajouté avec ce module.
+
+## Retirer une fiche publiée
+
+Dans l'espace de relecture, « Retirer la fiche publiée » demande un surnom et la raison du retrait.
+La fiche disparaît aussitôt de la page publique, qui affiche « Cette fiche est retirée » avec la
+date et le lien vers le rapport original ; la raison et le surnom ne sont pas publiés. Rien n'est
+effacé : la version, ses relectures et le retrait restent dans le journal et dans les exports.
+Pour republier, il faut une nouvelle relecture complète.
 
 ## Données et déploiement
 

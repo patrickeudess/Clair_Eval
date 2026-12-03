@@ -72,6 +72,10 @@ class Review(BaseModel):
     confirmation_sources: bool
     decision: Literal['publier', 'refuser']
 
+class Retrait(BaseModel):
+    pseudonyme: str = Field(min_length=2, max_length=60, pattern=r'^[\w -]+$')
+    motif: str = Field(min_length=20, max_length=3000)
+
 
 def create_app(db_path=None):
     app = FastAPI(title='Clair_Eval', docs_url=None, redoc_url=None, openapi_url=None)
@@ -97,7 +101,9 @@ def create_app(db_path=None):
         correction TEXT NOT NULL, source TEXT NOT NULL, checks TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY, version_id INTEGER NOT NULL,
         created_at TEXT NOT NULL, payload TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS publication (id INTEGER PRIMARY KEY CHECK(id=1), version_id INTEGER NOT NULL);''')
+        CREATE TABLE IF NOT EXISTS publication (id INTEGER PRIMARY KEY CHECK(id=1), version_id INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS retraits (id INTEGER PRIMARY KEY, version_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL, payload TEXT NOT NULL);''')
         if not con.execute('SELECT id FROM versions LIMIT 1').fetchone():
             content = source['brouillon']
             con.execute('INSERT INTO versions VALUES(NULL,?,?,?,?,?,?,?,?)',
@@ -187,6 +193,10 @@ def create_app(db_path=None):
         with connection() as con:
             row = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
             if not row:
+                # Sans publication, un retrait est forcément le dernier événement : le dire au public.
+                retrait = con.execute('SELECT created_at FROM retraits ORDER BY id DESC LIMIT 1').fetchone()
+                if retrait:
+                    return {'published': False, 'retiree': {'date': retrait[0], 'rapport': source['url']}}
                 return {'published': False}
             v = get_version(con, row[0])
             reference = control_source(v['source'])
@@ -203,6 +213,7 @@ def create_app(db_path=None):
             pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
             return {'versions': [get_version(con, i) for i in ids],
                     'reviews': [dict(r) | {'payload': json.loads(r['payload'])} for r in con.execute('SELECT * FROM reviews ORDER BY id DESC')],
+                    'retraits': [dict(r) | {'payload': json.loads(r['payload'])} for r in con.execute('SELECT * FROM retraits ORDER BY id DESC')],
                     'published_version': pub[0] if pub else None,
                     'passages_par_champ': source.get('passages_par_champ')}
 
@@ -237,6 +248,18 @@ def create_app(db_path=None):
             con.execute('INSERT INTO reviews VALUES(NULL,?,?,?)', (vid, now(), body.model_dump_json()))
             return {'decision': body.decision, 'version': vid}
 
+    @app.post('/api/retirer', dependencies=[Depends(auth)])
+    def withdraw(body: Retrait):
+        # Retirer ne supprime rien : la version et ses relectures restent au journal.
+        with connection() as con:
+            con.execute('BEGIN IMMEDIATE')
+            pub = con.execute('SELECT version_id FROM publication WHERE id=1').fetchone()
+            if not pub:
+                raise HTTPException(409, 'Aucune fiche n’est publiée.')
+            con.execute('DELETE FROM publication WHERE id=1')
+            con.execute('INSERT INTO retraits VALUES(NULL,?,?,?)', (pub[0], now(), body.model_dump_json()))
+            return {'retiree': pub[0]}
+
     @app.post('/api/generer', dependencies=[Depends(auth)])
     async def generate():
         key, model = os.getenv('LLM_API_KEY'), os.getenv('LLM_MODEL')
@@ -265,9 +288,9 @@ def create_app(db_path=None):
             return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type='application/json', headers={'Content-Disposition': 'attachment; filename="journal.json"'})
         out = io.StringIO()
         writer = csv.writer(out)
-        writer.writerow(['version', 'date', 'modele', 'prompt', 'brut', 'corrections', 'final', 'source', 'controles', 'relectures'])
+        writer.writerow(['version', 'date', 'modele', 'prompt', 'brut', 'corrections', 'final', 'source', 'controles', 'relectures', 'retraits'])
         for v in data['versions']:
-            vals = [v['id'], v['created_at'], v['model'], v['prompt'], v['raw'], v['correction'], v['content'], v['source'], v['checks'], [r for r in data['reviews'] if r['version_id'] == v['id']]]
+            vals = [v['id'], v['created_at'], v['model'], v['prompt'], v['raw'], v['correction'], v['content'], v['source'], v['checks'], [r for r in data['reviews'] if r['version_id'] == v['id']], [r for r in data['retraits'] if r['version_id'] == v['id']]]
             # Neutraliser les formules de tableur dans les exports CSV.
             texts = [json.dumps(x, ensure_ascii=False) if isinstance(x, (dict,list)) else str(x) for x in vals]
             writer.writerow(["'" + x if x.lstrip().startswith(('=', '+', '-', '@')) else x for x in texts])

@@ -70,6 +70,15 @@ function afficher(data) {
     if (!r.ok) throw Error();
     const data = await r.json();
     if (data.published) { afficher(data); return; }
+    if (data.retiree) {
+      const retiree = el('section', '', 'feuille');
+      retiree.append(el('h2', 'Cette fiche est retirée'),
+        el('p', 'Une personne l’a retirée le ' + dateFr(data.retiree.date.slice(0, 10)) + ' pour la vérifier à nouveau.'),
+        el('p', 'Elle reviendra seulement après une nouvelle relecture. Le rapport original reste disponible.'),
+        lien('Lire le rapport original', data.retiree.rapport, 'bouton secondaire', true));
+      zone.replaceChildren(retiree);
+      return;
+    }
     const vide = el('section', '', 'feuille');
     vide.append(el('h2', 'La première fiche arrive bientôt'),
       el('p', 'Elle parlera des cantines scolaires en Côte d’Ivoire.'),
