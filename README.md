@@ -93,7 +93,17 @@ En production : HTTPS, stockage persistant, clé forte, accès relecteur restrei
 sauvegardes ; désactiver les logs d'accès côté serveur et configurer ceux de l'hébergeur.
 Un petit VPS exécutant cette commande derrière un proxy HTTPS convient. Ne pas utiliser
 un hébergement éphémère sans disque persistant : les versions seraient perdues.
-Le prototype n'a pas été déployé publiquement. L'aperçu Cloud est temporaire et privé.
+
+### Mettre en ligne sur Render
+
+GitHub Pages ne sert que des fichiers statiques : l'adresse `patrickeudess.github.io/Clair_Eval`
+affiche ce README, pas l'application, qui a besoin d'un serveur Python.
+`render.yaml` décrit le service : dans Render, *New → Blueprint*, choisir ce dépôt, valider.
+Render installe `requirements-lock.txt`, lance `uvicorn` et monte un disque de 1 Go sur
+`/var/data` pour la base SQLite (offre *Starter* payante : l'offre gratuite n'a pas de disque
+et perdrait les versions à chaque redémarrage). La clé `REVIEW_TOKEN` est générée par Render :
+la lire dans *Environment* et la transmettre aux seuls relecteurs. `OPEN_PROTOTYPE` reste à `false`.
+Chaque push sur `main` redéploie l'application. Sauvegarder le disque depuis le tableau de bord.
 Ne pas entrer de données personnelles dans les textes de correction.
 
 ## Prochaines étapes

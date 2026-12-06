@@ -1,0 +1,34 @@
+# Déploiement Render (Blueprint) : Dashboard Render → New → Blueprint → ce dépôt.
+services:
+  - type: web
+    name: clair-eval
+    runtime: python
+    # Le disque persistant (base SQLite) exige une offre payante ; sans lui,
+    # brouillons, relectures et publications disparaissent à chaque redémarrage.
+    plan: starter
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements-lock.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    disk:
+      name: donnees
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: OPEN_PROTOTYPE
+        value: "false"
+      - key: DATABASE_PATH
+        value: /var/data/clair_eval.sqlite
+      # Clé de relecture générée par Render : la lire dans Environment.
+      - key: REVIEW_TOKEN
+        generateValue: true
+      # Génération facultative : saisir ces valeurs dans le tableau de bord.
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
